@@ -165,6 +165,18 @@ section h2 span{display:inline-block;background:var(--lime);padding:0 .2em .07em
 .decisions button{padding:12px}
 @media(max-width:530px){.formats,.vacancies{grid-template-columns:1fr;gap:8px}.formats button{padding:16px;font-size:15px}.formats svg{float:right;width:30px}.formats b{margin:0 0 6px;font-size:21px}.vacancies button{padding:13px}#stage .actions{gap:9px}#stage .primary{padding:12px;font-size:15px}#stage .decisions button{font-size:13px;padding:11px}}
 @media print{html:has(#demo[open]),body:has(#demo[open]){overflow:visible!important;height:auto!important}body:has(#demo[open])>*:not(#demo),#demo .dhead,#demo .actions,#demo video,#stage>small{display:none!important}#demo::backdrop{background:none}#demo[open]{position:static!important;max-height:none;max-width:none;overflow:visible;margin:0}#stage{padding:0}#stage details{break-inside:avoid}}
+
+#stage .annaScores h3{margin-bottom:6px}
+.annaScores{margin:22px 0;break-inside:avoid}
+.skill{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;font-size:clamp(14px,3vw,16px);font-weight:600;margin:13px 0}
+.skill>div{grid-column:1/-1;background:#f0ecfa;border-radius:20px;overflow:hidden}
+.skill i{display:block;height:8px;border-radius:20px}
+.skill b{color:#51338e}
+.annaText{line-height:1.55;margin-top:12px;font-size:16px}
+.annaText ol{padding-left:22px}
+.annaText li+li{margin-top:9px}
+.annaReply{background:#f1ffcb;border-radius:18px 18px 4px;padding:14px 18px;margin:10px 0 16px auto;width:92%}
+.annaParts details[open] summary{color:#6240a2}
 </style>
 <!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
@@ -477,13 +489,26 @@ function question(){
  }catch{msg.textContent='Не удалось начать запись. Проверьте доступ или вернитесь к выбору чата.'}
  }
 }
+function annaReport(items){
+ const scores=[['Профессиональные знания',90],['Работа с возражениями',85],['Навыки переговоров',92],['Работа с CRM',65],['Решение практических задач',88]];
+ const parts=[
+ ['Сильные стороны','Анна предложила безопасный способ проверить перенос данных до запуска во всей сети. «Я организовала пробный перенос данных одного салона и вместе с администратором сверила остатки и историю записей».'],
+ ['Что проверить дополнительно','Анна не назвала CRM и не описала работу с воронкой продаж. Попросите показать, как она заполняет карточку сделки и планирует следующий контакт.'],
+ ['Соответствие требованиям вакансии','Продажи программного обеспечения бизнесу — есть пример сделки с сетью салонов. Удержание клиентов — четыре продления со слов Анны. Выполнение плана и опыт ведения CRM пока не подтверждены.'],
+ ['Полная расшифровка интервью',items.map(([question,answer])=>'<div class="ask"><b>Ева</b><br>'+question+'</div><div class="annaReply"><b>Анна</b><br>'+answer+'</div>').join('')],
+ ['Видеозапись','Анна проходила демо в чате. Видеозаписи нет. В видеодемо записи можно пересмотреть в отчёте после того, как вы разрешите доступ к камере и сами запишете ответы.'],
+ ['Вопросы для следующего этапа','<ol><li>Как вы согласовали бюджет пилотного проекта?</li><li>Какие этапы этой сделки вы вели в CRM?</li><li>Как вы узнали, что все четыре салона готовы продлить подписку?</li></ol>'],
+ ['Комментарий ИИ · пример','Анна описала риск для клиента, своё решение и итог сделки. Из разговора пока неясно, кто договаривался о цене и отвечал за продление. На встрече стоит разобрать эти два этапа отдельно.']
+ ];
+ return '<div class="annaScores"><h3>Оценка навыков</h3><small>Вымышленный кандидат. Проценты заданы для примера и не рассчитываются по ответам.</small>'+scores.map(([label,n])=>'<div class="skill"><span>'+label+'</span><b>'+n+'%</b><div><i style="width:'+n+'%;background:'+(n===65?'#ffbf43':'#85ce46')+'"></i></div></div>').join('')+'</div><div class="annaParts">'+parts.map(([label,body],i)=>'<details '+(!i?'open':'')+'><summary>'+label+'</summary><div class="annaText">'+body+'</div></details>').join('')+'</div><small>Решение о найме принимает работодатель.</small>'
+}
 function report(sample=true){
  if(sample){resetDemo();role=0;answers=jobs[0][1].map(x=>x[1])}
  const [name,items]=jobs[role];
  render('<div class="profile"><small>ОТЧЁТ ДЛЯ РЕКРУТЕРА · '+(sample?'ПРИМЕР':videoMode?'ВИДЕО':'ЧАТ')+'</small><h2>'+(sample?'Анна Смирнова':'Ваше интервью')+'</h2>'+name+'<div><b>3 из 3</b> ответа · '+(videoMode?'Видеозаписи':'Переписка')+'</div></div>'+
- (sample?'<div class="analysis"><b>Работа с возражениями</b><p>Анна предложила пробный перенос и проверила данные вместе с клиентом. Четыре салона продлили подписку.</p><b>Что проверить</b><p>Какую часть сделки Анна вела сама и как согласовала бюджет?</p></div>':'')+
+ (sample?annaReport(items):
  '<p class="hint">'+(sample?'Вымышленный кандидат и пример разбора. ':videoMode?'Записи доступны до закрытия демо. Автоматической расшифровки нет. ':'Здесь собраны ваши ответы. ')+'Вопросы для следующей встречи подготовлены заранее. Решение принимает работодатель.</p>'+
- items.map((x,i)=>'<details '+(!i?'open':'')+'><summary>'+ (i+1)+'. '+x[0]+'</summary>'+(videoMode?'<video playsinline controls src="'+clips[i]+'"></video>':'<div class="ask">'+esc(answers[i])+'</div>')+'<p><b>Что уточнить</b><br>'+x[2]+'</p></details>').join('')+
+ items.map((x,i)=>'<details '+(!i?'open':'')+'><summary>'+ (i+1)+'. '+x[0]+'</summary>'+(videoMode?'<video playsinline controls src="'+clips[i]+'"></video>':'<div class="ask">'+esc(answers[i])+'</div>')+'<p><b>Что уточнить</b><br>'+x[2]+'</p></details>').join(''))+
  '<div class="actions decisions"><button>Пригласить на встречу</button><button>В резерв</button></div><p id="decision" role="status">Демо · Уведомления не отправляются.</p><div class="actions"><button class="link" id="again">Пройти демо</button><button class="primary small" id="pdf">Печать / PDF</button></div><small>Для PDF выберите «Сохранить как PDF» в окне печати. Видео в файл не входит.</small>');
  all('.decisions button').forEach(b=>b.onclick=()=>{$('#decision').textContent='Выбрано «'+b.textContent+'». Это демо, уведомления не отправлены.';all('.decisions button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  $('#again').onclick=start;
