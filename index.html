@@ -177,7 +177,7 @@ section h2 span{display:inline-block;background:var(--lime);padding:0 .2em .07em
 .annaText li+li{margin-top:9px}
 .annaReply{background:#f1ffcb;border-radius:18px 18px 4px;padding:14px 18px;margin:10px 0 16px auto;width:92%}
 .annaParts details[open] summary{color:#6240a2}
-</style>
+#stage #decision:empty{margin:0}</style>
 <!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -500,7 +500,7 @@ function annaReport(items){
  ['Вопросы для следующего этапа','<ol><li>Как вы согласовали бюджет пилотного проекта?</li><li>Какие этапы этой сделки вы вели в CRM?</li><li>Как вы узнали, что все четыре салона готовы продлить подписку?</li></ol>'],
  ['Пример комментария ИИ','Анна описала риск для клиента, своё решение и итог сделки. Из разговора пока неясно, кто договаривался о цене и отвечал за продление. На встрече стоит разобрать эти два этапа отдельно.']
  ];
- return '<div class="annaScores"><h3>Оценка навыков</h3><small>Вымышленный кандидат. Проценты заданы для примера и не рассчитываются по ответам.</small>'+scores.map(([label,n])=>'<div class="skill"><span>'+label+'</span><b>'+n+'%</b><div><i style="width:'+n+'%;background:'+(n===65?'#ffbf43':'#85ce46')+'"></i></div></div>').join('')+'</div><div class="annaParts">'+parts.map(([label,body],i)=>'<details '+(!i?'open':'')+'><summary>'+label+'</summary><div class="annaText">'+body+'</div></details>').join('')+'</div><small>Решение о найме принимает работодатель.</small>'
+ return '<div class="annaScores"><h3>Оценка навыков</h3><small>Вымышленный кандидат. Проценты заданы для примера и не рассчитываются по ответам.</small>'+scores.map(([label,n])=>'<div class="skill"><span>'+label+'</span><b>'+n+'%</b><div><i style="width:'+n+'%;background:'+(n===65?'#ffbf43':'#85ce46')+'"></i></div></div>').join('')+'</div><div class="annaParts">'+parts.map(([label,body],i)=>'<details '+(!i?'open':'')+'><summary>'+label+'</summary><div class="annaText">'+body+'</div></details>').join('')+'</div>'
 }
 function report(sample=true){
  if(sample){resetDemo();role=0;answers=jobs[0][1].map(x=>x[1])}
@@ -509,8 +509,8 @@ function report(sample=true){
  (sample?annaReport(items):
  '<p class="hint">'+(sample?'Вымышленный кандидат и пример разбора. ':videoMode?'Записи доступны до закрытия демо. Автоматической расшифровки нет. ':'Здесь собраны ваши ответы. ')+'Вопросы для следующей встречи подготовлены заранее. Решение принимает работодатель.</p>'+
  items.map((x,i)=>'<details '+(!i?'open':'')+'><summary>'+ (i+1)+'. '+x[0]+'</summary>'+(videoMode?'<video playsinline controls src="'+clips[i]+'"></video>':'<div class="ask">'+esc(answers[i])+'</div>')+'<p><b>Что уточнить</b><br>'+x[2]+'</p></details>').join(''))+
- '<div class="actions decisions"><button>Пригласить на встречу</button><button>В резерв</button></div><p id="decision" role="status">В демо уведомления не отправляются.</p><div class="actions"><button class="link" id="again">Пройти демо</button><button class="primary small" id="pdf">Печать / PDF</button></div><small>Для PDF выберите «Сохранить как PDF» в окне печати. Видео в файл не входит.</small>');
- all('.decisions button').forEach(b=>b.onclick=()=>{$('#decision').textContent='Выбрано «'+b.textContent+'». Это демо, уведомления не отправлены.';all('.decisions button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ '<div class="actions decisions"><button>Пригласить на встречу</button><button>В резерв</button></div><p id="decision" role="status"></p><div class="actions"><button class="link" id="again">Пройти демо</button><button class="primary small" id="pdf">Печать / PDF</button></div><small>Для PDF выберите «Сохранить как PDF» в окне печати. Видео в файл не входит.</small>');
+ all('.decisions button').forEach(b=>b.onclick=()=>{$('#decision').textContent='Выбрано «'+b.textContent+'».';all('.decisions button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  $('#again').onclick=start;
  $('#pdf').onclick=()=>{const closed=all('#stage details:not([open])');closed.forEach(x=>x.open=true);window.addEventListener('afterprint',()=>closed.forEach(x=>x.open=false),{once:true});window.print()}
 }
