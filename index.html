@@ -428,7 +428,7 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const head=(a,b)=>'<div class="intro">'+portrait+'<div><h2>'+a+'</h2><small>'+b+'</small></div></div>';
 function start(){
  resetDemo();
- render(head('Как пообщаемся?','3 вопроса<br>Отчёт сразу после интервью')+
+ render(head('Как пообщаемся?','Отчёт сразу после интервью')+
  '<div class="formats"><button><svg viewBox="0 0 32 32"><path d="M3 5h26v18H13l-8 6v-6H3zM9 12h14M9 17h8"/></svg><b>В чате</b>Пишите в своём темпе или попробуйте готовые ответы.</button><button><svg viewBox="0 0 32 32"><rect x="2" y="6" width="20" height="20" rx="5"/><path d="m22 13 8-5v16l-8-5"/></svg><b>По видео</b>Слушайте Еву и записывайте ответы на камеру.</button></div><div class="hint">Демо по сценарию. Ева на экране — портрет с озвучкой браузера. Ответы остаются на устройстве до закрытия демо. Не указывайте личные данные.</div>');
  all('.formats button').forEach((b,i)=>b.onclick=()=>{videoMode=!!i;choose()})
 }
