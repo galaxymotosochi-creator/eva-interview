@@ -29,3 +29,7 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .prof label .row{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
 .prof label .row span{text-align:right}
 #proposal:not(:empty){background:#f6f2ff;padding:18px;border-radius:22px;margin-top:18px;scroll-margin-top:100px;overflow-wrap:anywhere}
+.eva-intro{display:flex;align-items:flex-start;gap:12px;background:#f1ebff;border-radius:18px;padding:clamp(14px,2vw,22px);margin:16px 0 20px}
+.eva-intro p{margin:0;color:#34284e;line-height:1.55}
+.eva-intro img{flex:none}
+@media(max-width:480px){.eva-intro img{width:26px;height:26px}.eva-intro{gap:8px}}

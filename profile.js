@@ -26,7 +26,7 @@ function portraitView(j){
  return '<div class="chips">'+pools[i].concat(i===2?f.extra:[]).map((t,k)=>'<button type="button" aria-pressed="'+f.tags[i].includes(t)+'" data-a="tag'+i+':'+k+'">'+e(t)+'</button>').join('')+'</div>'
  }
  let exp=[...new Set([...experienceOptions,j.experience])];
- return '<div class="portrait">'+p('Кого вы ищете на должность «'+(j.title||'Менеджер по продажам')+'»? Выберите приоритеты, чтобы подготовить задания и вопросы для встречи.')+
+ return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Расскажите Еве, какого человека вы ищете. На основании ваших предпочтений Ева подготовит интервью, тестирование и критерии оценки.</p></div>'+
  section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(j.experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>'+hint('Этот опыт будет указан в вакансии.'))+
  section(2,'Профессиональные навыки',hint('От 1 до 5 звёзд по важности для вашей команды')+f.names.map((t,i)=>'<div class="skill"><strong>'+e(t)+'</strong><div>'+[1,2,3,4,5].map(n=>'<button aria-label="'+e(t)+' '+n+' из 5" data-a="star'+n+':'+i+'" class="'+(n<=f.stars[i]?'lit':'')+'">★</button>').join('')+(i>=6?btn('dropSkill:'+i,'×','white'):'')+'</div></div>').join('')+act(btn('newSkill','+ Свой навык','white')))+
  section(3,'Личные качества',tags(0))+
