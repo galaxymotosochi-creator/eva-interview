@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Видеозвонок с Евой</title>
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="office.css?v=3">
+  <style>
+    .call-page{max-width:680px;margin:0 auto;padding:24px 16px}
+    .call-page h1{margin-top:24px}
+    .call-page .card{background:#f1ebff}
+  </style>
+</head>
+<body>
+  <main class="call-page">
+    <a class="btn white" href="./office.html?video=1#employer">← В кабинет</a>
+    <h1>Видеозвонок с Евой</h1>
+    <section class="card">
+      <h2>Менеджер по продажам AtlasPos</h2>
+      <p>Откройте виджет Евы и разрешите доступ к микрофону, когда браузер попросит. Тестовый звонок длится до трёх минут.</p>
+      <p class="muted">Разговор проходит в Anam по сценарию из Anam Lab. Для пробы используйте вымышленные данные. Ответы не попадут в карточку отклика.</p>
+    </section>
+    <anam-agent agent-id="b6ff105c-c570-435f-b312-3d1e0c5e7af6" api-base-url="https://lab.anam.ai"></anam-agent>
+    <script src="https://unpkg.com/@anam-ai/agent-widget" async></script>
+  </main>
+</body>
+</html>
