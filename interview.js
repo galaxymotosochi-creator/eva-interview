@@ -86,8 +86,11 @@ function question(){
  (videoMode?'<button id="record">Записать ответ</button><small id="status" role="status">До 2 минут на ответ. Запись попадёт в демоотчёт.</small>':'<textarea aria-label="Ваш ответ" maxlength="2000" placeholder="Напишите Еве…"></textarea><button class="link" id="fill">Вставить пример</button>')+
  '<div class="actions"><button id="restart">Сначала</button><button class="primary small" id="next" disabled>'+(q===2?'Открыть отчёт':videoMode?'Дальше':'Отправить ↑')+'</button></div>');
  $('#say').hidden=!window.speechSynthesis;$('#say').onclick=()=>speak(title);
- $('#restart').onclick=start;
- const next=$('#next');next.onclick=()=>{if(q===2){window.dispatchEvent(new CustomEvent('eva-complete',{detail:{role,video:videoMode}}));release();report(false)}else{q++;question()}};
+ $('#restart').onclick=()=>location.hash==='#try'?dlg.close():start();
+ const next=$('#next');next.onclick=()=>{if(q===2){window.dispatchEvent(new CustomEvent('eva-complete',{detail:{role,video:videoMode}}));release();report(false);if(location.hash==='#try'){
+ const forward=document.createElement('button');forward.className='primary small';forward.textContent='Перейти к тестам';forward.onclick=()=>dlg.close();stage.prepend(forward);
+ stage.querySelectorAll('.decisions,#decision,#again').forEach(el=>el.remove())
+}}else{q++;question()}};
  if(!videoMode){
  const box=$('#stage textarea');box.oninput=()=>{answers[q]=box.value;next.disabled=!box.value.trim();$('#fill').hidden=!!box.value};
  $('#fill').onclick=()=>{box.value=example;box.oninput();box.focus()};
