@@ -99,23 +99,24 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-</head>
+<link rel="stylesheet" href="portal.css"></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="atlas-lime" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.12 0.98 -0.10 0 0  -0.20 1.20 0 0 0  0.50 -0.10 0.60 0 0  0 0 0 1 0"/></filter></defs></svg>
 <header id="home"><div class="wrap bar">
 <a class="brand" href="#home" aria-label="Ева, на главную"><img src="images/logo.svg" width="46" height="46" alt="">ева</a>
-<nav id="links"><a href="#how">Как работает</a><a href="#features">Что умеет Ева</a><a href="#roles">Профессии</a><a href="#calc">Калькулятор</a><a href="#faq">Вопросы</a></nav>
-<button class="dark small" data-report>Пример отчёта</button>
+<nav id="links"><a href="#how">Как работает</a><a href="#features">Что умеет Ева</a><a href="#team">Для команды</a><a href="#calc">Калькулятор</a><a href="#faq">Вопросы</a></nav>
+<a class="dark small" href="#entry">Кабинеты ↗</a>
 <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </div></header>
 <main>
-<div class="spotlight"><section class="hero wrap"><h1><span>Ева</span> — ИИ-рекрутер<br>для онлайн-собеседований</h1>
-<p>Ева проводит первое интервью, уточняет детали и собирает ответы в отчёт для вашей команды.</p>
-<strong>Пройти демо-интервью</strong>
+<div class="spotlight"><section class="hero wrap"><h1><span>Ева</span> — ИИ-рекрутер<br>для найма и обучения</h1>
+<p>Ева проводит интервью, проверяет навыки и помогает сотрудникам освоиться на новом месте.</p>
+<strong>Попробовать Еву</strong>
 <div class="hero-modes">
 <button type="button"><span class="art speech" aria-hidden="true"></span>В чате<span class="go" aria-hidden="true">↗</span></button>
 <button type="button"><span class="art microphone" aria-hidden="true"></span>По видео<span class="go" aria-hidden="true">↗</span></button>
-</div></section></div>
+<button type="button" class="testing"><span class="testIcon" aria-hidden="true">✓</span>Тестирование<span class="go" aria-hidden="true">↗</span></button>
+</div><button class="link sampleLink" data-report>Пример отчёта</button></section></div>
 <section class="soft" id="how">
 <div class="wrap"><div class="section-top"><h2>Как работает <span>Ева</span></h2>
 <div class="switch" aria-label="Взгляд на собеседование"><button aria-pressed="true" data-mode="hr">Для бизнеса</button><button aria-pressed="false" data-mode="person">Для кандидата</button></div></div>
@@ -128,6 +129,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <h2 id="feat-title">Что умеет <span>Ева</span></h2>
 <p class="feat-note">Так будет работать полная версия. В демо можно ответить в чате или записать видео по готовому сценарию.</p><div class="ev-menu" role="group" aria-label="Этапы подбора"><button aria-pressed="false" aria-controls="ev0"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="4"/><path d="M11 9V5h10v4M3 16q13 6 26 0M16 17v5"/></svg>Вакансия</button><button aria-pressed="false" aria-controls="ev1"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="24" rx="4"/><rect x="11" y="2" width="10" height="6" rx="2"/><path d="m9 15 2 2 4-5m3 3h5M9 23h14"/></svg>Вопросы</button><button aria-pressed="true" aria-controls="ev2"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="20" height="20" rx="5"/><path d="m22 13 8-5v16l-8-5M8 14v4m4-8v12m4-9v6"/></svg>Беседа</button><button aria-pressed="false" aria-controls="ev3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h14l6 6v20H6zM19 3v7h7M11 16h10m-10 5h6"/></svg>Отчёт</button><button aria-pressed="false" aria-controls="ev4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M2 28c0-12 20-12 20 0m-1-14 3 3 6-7"/></svg>Выбор</button></div><div class="ev-view" aria-live="polite"><article id="ev0" hidden><div><h3>От вакансии до приглашения</h3><p>Ева готовит текст по вашим условиям и после одобрения публикует его на подключённых площадках. Сверяет отклики с требованиями и отправляет ссылку на интервью.</p></div><aside><strong>Что уточнить по резюме</strong>«Вы работали с розницей. Сколько магазинов вы сопровождали одновременно?»</aside></article><article id="ev1" hidden><div><h3>Вопросы под вашу задачу</h3><p>Ева предлагает вопросы и критерии оценки. Вы добавляете свои вопросы, выбираете обязательные навыки и задаёте проходной балл.</p></div><aside><strong>Задача для администратора</strong>«На одно время записались два клиента. Оба уже в салоне. Что вы им предложите?»</aside></article><article id="ev2" ><div><h3>Ева уточняет детали</h3><p>В чате кандидат пишет ответы, а на видео говорит с Евой. В обоих форматах Ева задаёт уточняющие вопросы и предлагает задачи из рабочей практики.</p></div><aside><strong>Фрагмент интервью</strong><b>Кандидат</b> Мы перевели сеть салонов на новую систему учёта.<br><b>Ева</b> А за какую часть перехода отвечали лично вы?</aside></article><article id="ev3" hidden><div><h3>Оценка с примерами</h3><p>Ева подкрепляет оценку каждого навыка цитатами и отмечает, где не хватает данных. С согласия кандидата сохраняет переписку или видеозапись с расшифровкой.</p></div><aside><strong>Из отчёта о кандидате</strong>«Сначала я перенесла копию базы одного салона и сверила записи».<br><b>Стоит уточнить</b> Как проверяли остальные филиалы?</aside></article><article id="ev4" hidden><div><h3>Кого позвать на встречу</h3><p>Ева сравнивает ответы по единым критериям, готовит вопросы к личной встрече и с разрешения кандидата запрашивает рекомендации. Решение принимаете вы.</p></div><aside><strong>Вопрос для финальной встречи</strong>«В резюме указано пять филиалов, а в интервью вы рассказали о двух. Какую роль вы играли в остальных трёх?»</aside></article></div><div class="feat-actions"><button class="primary" data-start>Пройти демо-интервью</button><button class="link" data-report>Посмотреть пример отчёта</button></div>
 </section>
+<section class="wrap showcase" id="rules">
+<h2>Ваши правила — <span>ваша Ева</span></h2>
+<p>Что важнее для администратора вашего салона? Настройте приоритеты и посмотрите, как изменится результат одного и того же теста.</p>
+<div id="weights"></div></section>
 <section id="roles" class="wrap" aria-labelledby="roles-title">
 <div class="purpose">
 <h2 id="roles-title"><span>Одна Ева</span><br>для разных профессий</h2>
@@ -150,6 +155,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button aria-pressed="false" aria-controls="role-example" aria-label="Инженер"><span>Производство</span></button>
 </div>
 </section>
+<section class="wrap showcase" id="team">
+<h2>Ева <span>после найма</span></h2><p>Помогите новичкам освоиться и узнайте, что мешает команде работать.</p>
+<div class="teasers"><a href="#work"><b>01</b><h3>Наставник ↗</h3>План первых дней, инструкции и ответы на рабочие вопросы</a><a href="#cert"><b>02</b><h3>Аттестация ↗</h3>Практика по стандартам компании и разбор ошибок</a><a href="#pulse"><b>03</b><h3>Пульс команды ↗</h3>Короткий добровольный опрос о нагрузке и поддержке</a></div></section>
 <section id="calc" class="wrap">
 <div class="calc-copy"><h2><span>Сколько времени</span> <br>освободится?</h2><p>Сравните время на личные собеседования со временем на чтение отчётов.</p>
 <div class="fields"></div></div>
@@ -163,9 +171,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div></section>
 </main>
 <footer class="wrap"><a class="brand" href="#home"><img src="images/logo.svg" width="42" height="42" alt="">ева</a><button class="primary small" data-start>Попробовать демо</button></footer>
-<dialog id="demo" aria-label="Демонстрация интервью"><div class="dhead"><strong>Ева <span>Демо</span></strong><button id="close" aria-label="Закрыть">×</button></div><div id="stage"></div></dialog>
+<div id="portal" hidden></div><dialog id="demo" aria-label="Демонстрация интервью"><div class="dhead"><strong>Ева <span>Демо</span></strong><button id="close" aria-label="Закрыть">×</button></div><div id="stage"></div></dialog>
 <script src="main.js"></script>
 <script src="calculator.js"></script>
 <script src="interview.js"></script>
 <script src="report.js"></script>
-<script src="events.js"></script></body></html>
+<script src="events.js"></script><script src="portal.js"></script></body></html>

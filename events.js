@@ -29,5 +29,5 @@ tabs.forEach(t=>t.addEventListener('click',()=>tabs.forEach(b=>{
 })))})();
 
 ;(()=>{
- all('.hero-modes button').forEach((b,k)=>b.onclick=()=>{resetDemo();videoMode=!!k;choose()});
+ all('.hero-modes button:not(.testing)').forEach((b,k)=>b.onclick=()=>{resetDemo();videoMode=!!k;choose()});
 })();

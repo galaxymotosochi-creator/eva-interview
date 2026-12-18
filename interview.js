@@ -87,7 +87,7 @@ function question(){
  '<div class="actions"><button id="restart">Сначала</button><button class="primary small" id="next" disabled>'+(q===2?'Открыть отчёт':videoMode?'Дальше':'Отправить ↑')+'</button></div>');
  $('#say').hidden=!window.speechSynthesis;$('#say').onclick=()=>speak(title);
  $('#restart').onclick=start;
- const next=$('#next');next.onclick=()=>{if(q===2){release();report(false)}else{q++;question()}};
+ const next=$('#next');next.onclick=()=>{if(q===2){window.dispatchEvent(new CustomEvent('eva-complete',{detail:{role,video:videoMode}}));release();report(false)}else{q++;question()}};
  if(!videoMode){
  const box=$('#stage textarea');box.oninput=()=>{answers[q]=box.value;next.disabled=!box.value.trim();$('#fill').hidden=!!box.value};
  $('#fill').onclick=()=>{box.value=example;box.oninput();box.focus()};
