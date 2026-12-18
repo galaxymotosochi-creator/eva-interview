@@ -1,4 +1,5 @@
 'use strict';
+const globalScenes=scenes;
 const app=document.querySelector('#app'),key='eva.office.1';
 const initial=()=>({hr:true,company:'Атлас',type:0,jobs:[jobTemplate()],index:0,materials:['Познакомьтесь с продуктом. Мы продаём программу учёта для розницы и сферы услуг. Выясните, как клиент ведёт учёт сейчас и что хочет улучшить.','После звонка укажите в CRM задачу клиента, договорённости, дату следующего контакта и ответственного. Проверьте отсутствие дубликатов.','Скидку до 5% менеджер согласует самостоятельно. Свыше 5% требуется согласование руководителя. Перед демонстрацией используйте учебную базу.'],days:14,period:30});
 let state=initial(),persist=true;
@@ -69,10 +70,10 @@ function jobInfo(j,preview=false){
 function editView(j){
  let body='';
  if(tab===0)body='<div class="fields">'+['Должность','Город','Адрес или удалённо','Зарплата','График','Опыт'].map((t,i)=>{const k=['title','city','address','salary','hours','experience'][i];return field(t,'ed.'+k,j[k])}).join('')+'</div>'+['Обязанности','Требования','Условия'].map((t,i)=>{const k=['tasks','needs','terms'][i];return field(t,'ed.'+k,j[k],true)}).join('');
- if(tab===1)body=field('Какой опыт важно подтвердить?', 'ed.portrait',j.portrait,true)+hint('Эта заметка попадёт в карточку работодателя. Веса навыков настраиваются в разделе «Оценка».')+field('Что готовы объяснить после найма?','ed.teach',j.teach,true);
+ if(tab===1)body=portraitView(j);
  if(tab===2)body=hint('Имя обязательно. Для связи оставьте хотя бы один обязательный контакт.')+fields.map((t,i)=>i?sel(t,'ed.form.'+i,['Не спрашивать','По желанию','Обязательно'],j.form[i]):item(t,pill('Обязательно'))).join('')+field('Текст своего вопроса','ed.own',j.own);
- if(tab===3)body=sel('Формат','ed.format',formats,j.format)+hint('Для комбинированного сценария вопросы делятся между чатом и видео. В демо ответы оценивает руководитель.')+j.interview.map((q,i)=>'<div class="item">'+field('Вопрос '+(i+1),'ed.interview.'+i,q,true)+btn('delQ:'+i,'Удалить','white')+'</div>').join('')+act(btn('addQ','+ Свой вопрос'));
- if(tab===4)body=check('Добавить деловую игру','ed.simulation',j.simulation)+check('Разрешить повторное тестирование','ed.repeat',j.repeat)+hint('Снимите отметку у раздела, чтобы исключить его из отбора. Можно изменить задания и ключи ответов.')+skills.map((n,k)=>'<div class="item">'+check(n,'ed.enabled.'+k,j.enabled[k])+'<details><summary>Задания и ответы ('+j.quiz.filter(x=>x[0]===k).length+')</summary>'+j.quiz.map(([g,q,o,c,h],i)=>g===k?'<div class="item">'+field('Задание','ed.quiz.'+i+'.1',q,true)+(typeof o==='string'?field('Правильный ответ, '+o,'ed.quiz.'+i+'.3',c):o.map((v,l)=>field('Вариант '+(l+1),'ed.quiz.'+i+'.2.'+l,v)).join('')+sel('Правильный вариант','ed.quiz.'+i+'.3',o,c))+field('Пояснение','ed.quiz.'+i+'.4',h)+btn('delTask:'+i,'Удалить','white')+'</div>':'').join('')+act(btn('addTask:'+k,'+ Задание'))+'</details></div>').join('');
+ if(tab===3)body=(j.follow?field('Для встречи с руководителем','ed.follow',j.follow,true):'')+sel('Формат','ed.format',formats,j.format)+hint('Для комбинированного сценария вопросы делятся между чатом и видео. В демо ответы оценивает руководитель.')+j.interview.map((q,i)=>'<div class="item">'+field('Вопрос '+(i+1),'ed.interview.'+i,q,true)+btn('delQ:'+i,'Удалить','white')+'</div>').join('')+act(btn('addQ','+ Свой вопрос'));
+ if(tab===4)body=(j.gamePlan?'<details><summary>Редактировать деловую игру</summary>'+j.gamePlan.map(([q,o,c,h],i)=>field('Ситуация '+(i+1),'ed.gamePlan.'+i+'.0',q,true)+o.map((v,k)=>field('Ответ '+(k+1),'ed.gamePlan.'+i+'.1.'+k,v)).join('')+sel('Правильный ответ','ed.gamePlan.'+i+'.2',o,c)+field('Разбор','ed.gamePlan.'+i+'.3',h,true)).join('')+'</details>':'')+check('Добавить деловую игру','ed.simulation',j.simulation)+check('Разрешить повторное тестирование','ed.repeat',j.repeat)+hint('Снимите отметку у раздела, чтобы исключить его из отбора. Можно изменить задания и ключи ответов.')+skills.map((n,k)=>'<div class="item">'+check(n,'ed.enabled.'+k,j.enabled[k])+'<details><summary>Задания и ответы ('+j.quiz.filter(x=>x[0]===k).length+')</summary>'+j.quiz.map(([g,q,o,c,h],i)=>g===k?'<div class="item">'+field('Задание','ed.quiz.'+i+'.1',q,true)+(typeof o==='string'?field('Правильный ответ, '+o,'ed.quiz.'+i+'.3',c):o.map((v,l)=>field('Вариант '+(l+1),'ed.quiz.'+i+'.2.'+l,v)).join('')+sel('Правильный вариант','ed.quiz.'+i+'.3',o,c))+field('Пояснение','ed.quiz.'+i+'.4',h)+btn('delTask:'+i,'Удалить','white')+'</div>':'').join('')+act(btn('addTask:'+k,'+ Задание'))+'</details></div>').join('');
  if(tab===5)body=hint('Оценка каждого навыка равна доле верных ответов. Веса включённых навыков нормируются автоматически. Порог помогает разобрать результат без автоотказа.')+[...skills,'Порог в процентах'].map((n,i)=>'<label>'+row(n,'<output>'+(i===5?j.cut:j.weights[i])+'</output>')+'<input type="range" min="'+(i===5?0:1)+'" max="100" data-k="ed.'+(i===5?'cut':'weights.'+i)+'" value="'+(i===5?j.cut:j.weights[i])+'"></label>').join('');
  return '<div class="tabs">'+panes.map((t,i)=>'<button class="tab '+(i===tab?'active':'')+'" data-a="tab:'+i+'">'+t+'</button>').join('')+'</div>'+(tab===6?jobInfo(j,true):card(panes[tab],body))+
  act(btn('cancel','Отмена','white'),tab?btn('tab:'+(tab-1),'Назад','white'):'',tab<6?btn('tab:'+(tab+1),'Далее →'):'',btn('applyConfig','Сохранить','lime'))+hint('Новая версия действует для новых откликов. При наличии отклика сохранится отдельная копия вакансии. Черновик настроек действует до переключения раздела.')
@@ -109,12 +110,13 @@ function result(r,j){
  '<div class="note">'+(groups[0].hits===groups[0].n?'Все задания выполнены верно. На встрече стоит проверить применение знаний на примере реальной сделки.':'Начните разбор с темы «'+groups[0].name+'». '+e(r.rows.find(x=>!x.ok&&x.k===groups[0].k).h))+'</div>'+feedback(r)+'<h3>Разбор по заданиям</h3>'+r.rows.map((x,i)=>'<details><summary>'+pill(x.ok?'Верно':'Ошибка',x.ok?'ok':'warn')+' '+(i+1)+'. '+e(x.q)+'</summary>'+p('Выбранный ответ — '+x.answer+'\nПравильный ответ — '+x.right+'\n'+x.h)+'</details>').join('')
 }
 function play(j,a){
+ const scenes=j.gamePlan||globalScenes;
  if(!j.simulation)return card('Игра не назначена',next(a));
  if(a.game)return card('Переговоры завершены',gameReport(a)+next(a));
  const i=a.moves.length,[q,o]=scenes[i];
  return card('Продайте сервис владельцу магазина',pill('Ситуация '+(i+1)+' из 3')+'<div class="ask">'+e((i&&a.moves[i-1]!==scenes[i-1][2]?'Такой ответ меня пока не убедил. ':'')+q)+'</div>'+o.map((x,k)=>'<button class="pick" style="text-align:left;width:100%;margin-top:10px" data-a="move:'+k+'">'+e(x)+'</button>').join(''))
 }
-function gameReport(a){return scenes.map(([q,o,c,h],i)=>'<div class="item">'+pill(a.moves[i]===c?'Верно':'Обсудить',a.moves[i]===c?'ok':'warn')+p(q)+'<strong>'+e(o[a.moves[i]])+'</strong>'+hint(h)+'</div>').join('')}
+function gameReport(a){return (a.config?.gamePlan||cfg().gamePlan||scenes).map(([q,o,c,h],i)=>'<div class="item">'+pill(a.moves[i]===c?'Верно':'Обсудить',a.moves[i]===c?'ok':'warn')+p(q)+'<strong>'+e(o[a.moves[i]])+'</strong>'+hint(h)+'</div>').join('')}
 function feedback(r){
  const advice=[
  ['Разобрать квалификацию нового клиента','Как вы проверите, кто согласует покупку и по каким критериям?'],
@@ -130,7 +132,7 @@ function feedback(r){
 function reportView(j,a){
  const ready=route(a)==='report';
  return card('',pill(stage(a))+'<h2>'+e(a.form[0])+'</h2>'+p(j.title)+act(btn('print','Печать / PDF','white'),state.hr?btn('mode:1','Вид сотрудника','white'):ready?btn('mode:0','Как видит работодатель','white'):go(route(a),'Продолжить','lime')),'banner')+
- (state.hr?card('Решение работодателя',p(j.portrait)+(j.teach?hint('Обучение после найма — '+j.teach):'')+sel('Этап отбора','status',modes.slice(1),a.status-1)+field('Заметки для встречи','notes',a.notes,true)+field('Дата и время встречи','date',a.date)+act(btn('decision','Сохранить решение','lime'))+hint('Статус виден сотруднику. Заметки скрыты в его интерфейсе. Отправки писем нет.')):'')+
+ (state.hr?card('Решение работодателя','<p style="white-space:pre-line">'+e(j.portrait)+'</p>'+(j.follow?p(j.follow):'')+(j.teach?hint('Обучение после найма — '+j.teach):'')+sel('Этап отбора','status',modes.slice(1),a.status-1)+field('Заметки для встречи','notes',a.notes,true)+field('Дата и время встречи','date',a.date)+act(btn('decision','Сохранить решение','lime'))+hint('Статус виден сотруднику. Заметки скрыты в его интерфейсе. Отправки писем нет.')):'')+
  card('Анкета',j.form.map((v,i)=>v?item(i===8?j.own:fields[i],e(a.form[i]||'—')):'').join(''))+
  card('Интервью',transcript(j,a)||hint('Ответов пока нет'))+
  card('Тестирование',a.result?result(a.result,j):hint('Результатов пока нет'))+
@@ -184,6 +186,7 @@ app.addEventListener('input',ev=>{
  let ref=editor;const path=[i,l,m,...el.dataset.k.split('.').slice(4)].filter(x=>x!==undefined);
  while(path.length>1)ref=ref[path.shift()];
  ref[path[0]]=v;
+ if(editor.profile&&['experience','profile'].includes(i)){editor.profile.edited=true;const box=document.querySelector('#proposal');if(box)box.innerHTML=''}
  if(el.type==='range')el.parentNode.querySelector('output').textContent=v;
  return
  }
@@ -202,6 +205,7 @@ app.addEventListener('input',ev=>{
 function begin(j,t=0){editor=structuredClone(j);delete editor.app;delete editor.draft;delete editor.agree;nav('edit');tab=t;render()}
 function config(){
  const j=editor;
+ if(j.profile)j.portrait=describe(j);
  if(!j.title.trim()||!j.salary.trim()||!j.tasks.trim())return notify('Укажите должность, зарплату и обязанности');
  if(!j.form.slice(1,3).includes(2)||j.form[8]&&!j.own.trim())return notify('Проверьте обязательный контакт и собственный вопрос');
  if(j.format!==4&&(!j.interview.length||j.interview.some(q=>!q.trim())||j.format===3&&j.interview.length<2))return notify('Проверьте вопросы интервью. Для двух форматов нужно минимум два вопроса');
@@ -259,6 +263,7 @@ app.addEventListener('click',ev=>{
  const [op,n]=el.dataset.a.split(':'),i=+n;
  const j=get(),a=current();
  if(page==='edit'&&['go','mode','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
+ if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|dictate|buildProfile|useProfile)$/.test(op))return profileAction(op,i);
  if(op==='drawer')return app.classList.toggle('open');
  if(op==='go'){resetDecision();return nav(n)}
  if(op==='mode'){history.replaceState(null,'',i?'#employee':'#employer');state.hr=!i;save();resetDecision();return nav(state.hr?(a?'report':'overview'):'job')}
