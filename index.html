@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ева — ИИ-рекрутер в чате и по видео</title>
-<meta name="description" content="Примерьте роль менеджера по продажам. Пройдите пробное интервью с Евой в чате или по видео и посмотрите, какой отчёт получит работодатель.">
+<meta name="description" content="Ева помогает провести интервью, проверить навыки кандидатов, обучить новичков и узнать, как команда справляется с нагрузкой.">
 <link rel="icon" href="images/logo.svg">
 <link rel="stylesheet" href="style.css">
 <!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -99,37 +99,53 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="portal.css"><script>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=1"><script>
 if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(location.hash))location.replace('office.html'+(['#entry','#employer'].includes(location.hash)?'':'#employee'))
 </script></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="atlas-lime" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.12 0.98 -0.10 0 0  -0.20 1.20 0 0 0  0.50 -0.10 0.60 0 0  0 0 0 1 0"/></filter></defs></svg>
 <header id="home"><div class="wrap bar">
 <a class="brand" href="#home" aria-label="Ева, на главную"><img src="images/logo.svg" width="46" height="46" alt="">ева</a>
-<nav id="links"><a href="#how">Как работает</a><a href="#features">Что умеет Ева</a><a href="#team">Для команды</a><a href="#calc">Калькулятор</a><a href="#faq">Вопросы</a></nav>
-<a class="dark small" href="office.html">Кабинеты ↗</a>
+<nav id="links"><a href="#features">Найм</a><a href="#onboarding">Обучение</a><a href="#team-pulse">Пульс команды</a><a href="#calc">Калькулятор</a><a href="#faq">Вопросы</a></nav>
+<a class="dark small" href="office.html">Рабочий кабинет ↗</a>
 <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </div></header>
 <main>
-<div class="spotlight"><section class="hero wrap"><h1><span>Ева</span> — ИИ-рекрутер<br>для найма и обучения</h1>
-<p>Ева проводит интервью, проверяет навыки и помогает сотрудникам освоиться на новом месте.</p>
-<strong>Попробовать Еву</strong>
+<div class="spotlight product-intro"><section class="hero wrap">
+<h1><span>Ева</span> — ИИ-помощник для найма и работы с командой</h1>
+<p>Проверяет навыки кандидатов, помогает новичкам освоиться и даёт команде возможность рассказать, что мешает работе.</p>
+<div class="product-grid">
+<a class="product-card hiring" href="#features">
+  <span class="glass-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="19" rx="4"/><path d="M11 9V5h10v4M3 16q13 6 26 0M16 17v5"/></svg></span>
+  <h2>Найм</h2><span class="summary">Интервью и тесты под конкретную вакансию. Проверьте навыки на рабочих задачах до встречи.</span><span class="arrow">Как устроен отбор →</span>
+</a>
+<a class="product-card learning" href="#onboarding">
+  <span class="glass-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 8c-4-3-8-4-13-3v20c5-1 9 0 13 3 4-3 8-4 13-3V5c-5-1-9 0-13 3v20M7 11c2 0 4 1 5 2m-5 4c2 0 4 1 5 2m8-6c2-1 4-2 5-2m-5 8c2-1 4-2 5-2"/></svg></span>
+  <h2>Обучение</h2><span class="summary">План первых дней, инструкции и практические задания по стандартам вашей компании.</span><span class="arrow">Как проходит адаптация →</span>
+</a>
+<a class="product-card pulse" href="#team-pulse">
+  <span class="glass-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27 5 16C-2 8 9 1 16 9c7-8 18-1 11 7z"/><path d="M7 16h4l2-4 4 8 3-5h5"/></svg></span>
+  <h2>Пульс команды</h2><span class="summary">Короткие опросы о нагрузке, поддержке и рабочих трудностях. Помогают заметить признаки перегрузки.</span><span class="arrow">Что спрашивает Ева →</span>
+</a>
+</div></section></div>
+<section class="spotlight try-eva" id="try-eva"><div class="wrap">
+<h2>Попробовать <span>Еву</span></h2>
 <div class="hero-modes">
-<button type="button"><span class="art speech" aria-hidden="true"></span>В чате<span class="go" aria-hidden="true">↗</span></button>
-<button type="button"><span class="art microphone" aria-hidden="true"></span>По видео<span class="go" aria-hidden="true">↗</span></button>
+<button type="button" data-demo-url="office.html#chat"><span class="art speech" aria-hidden="true"></span>В чате<span class="go" aria-hidden="true">↗</span></button>
+<button type="button" data-demo-url="video-demo.html?release=3"><span class="art microphone" aria-hidden="true"></span>Звонок с Евой<span class="go" aria-hidden="true">↗</span></button>
 <button type="button" class="testing"><span class="testIcon" aria-hidden="true">✓</span>Тестирование<span class="go" aria-hidden="true">↗</span></button>
-</div><div class="links" style="justify-content:center"><a class="act" href="office.html#employee">Кабинет сотрудника ↗</a></div><button class="link sampleLink" data-report>Пример отчёта</button></section></div>
+</div></div></section>
 <section class="soft" id="how">
 <div class="wrap"><div class="section-top"><h2>Как работает <span>Ева</span></h2>
 <div class="switch" aria-label="Взгляд на собеседование"><button aria-pressed="true" data-mode="hr">Для бизнеса</button><button aria-pressed="false" data-mode="person">Для кандидата</button></div></div>
 <div class="panel">
-<div class="steps"><div id="rows"></div><button class="link" id="view">Посмотреть пример отчёта</button></div>
+<div class="steps"><div id="rows"></div><button class="link" id="view">Настроить отбор</button></div>
 <div class="visual"><div class="picture"><img src="images/eva.webp" loading="eager" alt="Ева, виртуальный интервьюер"><div class="tag"><span class="eq"><i></i><i></i><i></i><i></i></span>ИИ-рекрутер Ева</div></div>
 <div class="quote" id="quote" aria-live="polite"></div></div>
 </div></div></section>
 <section id="features" class="wrap" aria-labelledby="feat-title">
 <h2 id="feat-title">Что умеет <span>Ева</span></h2>
-<p class="feat-note">Так будет работать полная версия. В демо можно ответить в чате или записать видео по готовому сценарию.</p><div class="ev-menu" role="group" aria-label="Этапы подбора"><button aria-pressed="false" aria-controls="ev0"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="4"/><path d="M11 9V5h10v4M3 16q13 6 26 0M16 17v5"/></svg>Вакансия</button><button aria-pressed="false" aria-controls="ev1"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="24" rx="4"/><rect x="11" y="2" width="10" height="6" rx="2"/><path d="m9 15 2 2 4-5m3 3h5M9 23h14"/></svg>Вопросы</button><button aria-pressed="true" aria-controls="ev2"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="20" height="20" rx="5"/><path d="m22 13 8-5v16l-8-5M8 14v4m4-8v12m4-9v6"/></svg>Беседа</button><button aria-pressed="false" aria-controls="ev3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h14l6 6v20H6zM19 3v7h7M11 16h10m-10 5h6"/></svg>Отчёт</button><button aria-pressed="false" aria-controls="ev4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M2 28c0-12 20-12 20 0m-1-14 3 3 6-7"/></svg>Выбор</button></div><div class="ev-view" aria-live="polite"><article id="ev0" hidden><div><h3>От вакансии до приглашения</h3><p>Ева готовит текст по вашим условиям и после одобрения публикует его на подключённых площадках. Сверяет отклики с требованиями и отправляет ссылку на интервью.</p></div><aside><strong>Что уточнить по резюме</strong>«Вы работали с розницей. Сколько магазинов вы сопровождали одновременно?»</aside></article><article id="ev1" hidden><div><h3>Вопросы под вашу задачу</h3><p>Ева предлагает вопросы и критерии оценки. Вы добавляете свои вопросы, выбираете обязательные навыки и задаёте проходной балл.</p></div><aside><strong>Задача для администратора</strong>«На одно время записались два клиента. Оба уже в салоне. Что вы им предложите?»</aside></article><article id="ev2" ><div><h3>Ева уточняет детали</h3><p>В чате кандидат пишет ответы, а на видео говорит с Евой. В обоих форматах Ева задаёт уточняющие вопросы и предлагает задачи из рабочей практики.</p></div><aside><strong>Фрагмент интервью</strong><b>Кандидат</b> Мы перевели сеть салонов на новую систему учёта.<br><b>Ева</b> А за какую часть перехода отвечали лично вы?</aside></article><article id="ev3" hidden><div><h3>Оценка с примерами</h3><p>Ева подкрепляет оценку каждого навыка цитатами и отмечает, где не хватает данных. С согласия кандидата сохраняет переписку или видеозапись с расшифровкой.</p></div><aside><strong>Из отчёта о кандидате</strong>«Сначала я перенесла копию базы одного салона и сверила записи».<br><b>Стоит уточнить</b> Как проверяли остальные филиалы?</aside></article><article id="ev4" hidden><div><h3>Кого позвать на встречу</h3><p>Ева сравнивает ответы по единым критериям, готовит вопросы к личной встрече и с разрешения кандидата запрашивает рекомендации. Решение принимаете вы.</p></div><aside><strong>Вопрос для финальной встречи</strong>«В резюме указано пять филиалов, а в интервью вы рассказали о двух. Какую роль вы играли в остальных трёх?»</aside></article></div><div class="feat-actions"><button class="primary" data-start>Пройти демо-интервью</button><button class="link" data-report>Посмотреть пример отчёта</button></div>
+<p class="feat-note">В кабинете можно настроить отбор для менеджера по продажам и посмотреть путь кандидата. Ниже показано, как Ева помогает на каждом этапе найма.</p><div class="ev-menu" role="group" aria-label="Этапы подбора"><button aria-pressed="false" aria-controls="ev0"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="4"/><path d="M11 9V5h10v4M3 16q13 6 26 0M16 17v5"/></svg>Вакансия</button><button aria-pressed="false" aria-controls="ev1"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="24" rx="4"/><rect x="11" y="2" width="10" height="6" rx="2"/><path d="m9 15 2 2 4-5m3 3h5M9 23h14"/></svg>Вопросы</button><button aria-pressed="true" aria-controls="ev2"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="20" height="20" rx="5"/><path d="m22 13 8-5v16l-8-5M8 14v4m4-8v12m4-9v6"/></svg>Беседа</button><button aria-pressed="false" aria-controls="ev3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h14l6 6v20H6zM19 3v7h7M11 16h10m-10 5h6"/></svg>Отчёт</button><button aria-pressed="false" aria-controls="ev4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M2 28c0-12 20-12 20 0m-1-14 3 3 6-7"/></svg>Выбор</button></div><div class="ev-view" aria-live="polite"><article id="ev0" hidden><div><h3>От вакансии до приглашения</h3><p>Ева готовит текст по вашим условиям и после одобрения публикует его на подключённых площадках. Сверяет отклики с требованиями и отправляет ссылку на интервью.</p></div><aside><strong>Что уточнить по резюме</strong>«Вы работали с розницей. Сколько магазинов вы сопровождали одновременно?»</aside></article><article id="ev1" hidden><div><h3>Вопросы под вашу задачу</h3><p>Ева предлагает вопросы и критерии оценки. Вы добавляете свои вопросы, выбираете обязательные навыки и задаёте проходной балл.</p></div><aside><strong>Задача для администратора</strong>«На одно время записались два клиента. Оба уже в салоне. Что вы им предложите?»</aside></article><article id="ev2" ><div><h3>Ева уточняет детали</h3><p>В чате кандидат пишет ответы, а на видео говорит с Евой. В обоих форматах Ева задаёт уточняющие вопросы и предлагает задачи из рабочей практики.</p></div><aside><strong>Фрагмент интервью</strong><b>Кандидат</b> Мы перевели сеть салонов на новую систему учёта.<br><b>Ева</b> А за какую часть перехода отвечали лично вы?</aside></article><article id="ev3" hidden><div><h3>Оценка с примерами</h3><p>Ева подкрепляет оценку каждого навыка цитатами и отмечает, где не хватает данных. С согласия кандидата сохраняет переписку или видеозапись с расшифровкой.</p></div><aside><strong>Из отчёта о кандидате</strong>«Сначала я перенесла копию базы одного салона и сверила записи».<br><b>Стоит уточнить</b> Как проверяли остальные филиалы?</aside></article><article id="ev4" hidden><div><h3>Кого позвать на встречу</h3><p>Ева сравнивает ответы по единым критериям, готовит вопросы к личной встрече и с разрешения кандидата запрашивает рекомендации. Решение принимаете вы.</p></div><aside><strong>Вопрос для финальной встречи</strong>«В резюме указано пять филиалов, а в интервью вы рассказали о двух. Какую роль вы играли в остальных трёх?»</aside></article></div><div class="feat-actions"><button class="primary" data-start>Пройти демо-интервью</button></div>
 </section>
 <section class="wrap showcase" id="rules">
 <h2>Ваши правила — <span>ваша Ева</span></h2>
@@ -158,8 +174,13 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
 </div>
 </section>
 <section class="wrap showcase" id="team">
-<h2>Ева <span>после найма</span></h2><p>Помогите новичкам освоиться и узнайте, что мешает команде работать.</p>
-<div class="teasers"><a href="#work"><b>01</b><h3>Наставник ↗</h3>План первых дней, инструкции и ответы на рабочие вопросы</a><a href="#cert"><b>02</b><h3>Аттестация ↗</h3>Практика по стандартам компании и разбор ошибок</a><a href="#pulse"><b>03</b><h3>Пульс команды ↗</h3>Короткий добровольный опрос о нагрузке и поддержке</a></div></section>
+<h2>Ева <span>после найма</span></h2>
+<div class="teasers">
+<article id="onboarding"><h3>Обучение и адаптация</h3><p>Сотрудник проходит план первых дней, знакомится с продуктом и правилами компании. После урока отвечает на вопросы и разбирает ошибки.</p><a href="#work">Посмотреть демо наставника →</a></article>
+<article id="team-pulse"><h3>Пульс команды</h3><p>Раз в две недели или раз в месяц предложите добровольный опрос. Хватает ли времени на задачи? Что усложняет работу? Какая поддержка нужна?</p><p>Это обратная связь о нагрузке и условиях работы. Опрос не ставит диагнозов.</p><a href="#pulse-demo">Пример вопроса →</a></article>
+</div>
+<details id="pulse-demo"><summary>Как выглядит вопрос «Пульса команды»?</summary><p>Как часто за последние две недели приходилось работать дольше запланированного? Что помогло бы справляться с задачами в рабочее время?</p></details>
+</section>
 <section id="calc" class="wrap">
 <div class="calc-copy"><h2><span>Сколько времени</span> <br>освободится?</h2><p>Сравните время на личные собеседования со временем на чтение отчётов.</p>
 <div class="fields"></div></div>
@@ -167,15 +188,15 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
 </section>
 <section class="soft" id="faq"><div class="wrap"><h2><span>Вопросы</span> и ответы</h2>
 <details><summary>Как проходит демо-интервью?</summary><p>Откройте кабинет сотрудника и заполните анкету менеджера по продажам. Вам доступны интервью, профессиональные задания и деловая игра. Переключитесь на работодателя, чтобы открыть отчёт.</p></details>
-<details><summary>Нужны ли камера и микрофон?</summary><p>Для чата нет. В видеодемо вы даёте доступ к камере и микрофону и сами запускаете запись каждого ответа. Вопросы можно прослушать, если браузер поддерживает озвучивание. Живой видеоаватар пока не подключён.</p></details>
+<details><summary>Нужны ли камера и микрофон?</summary><p>Для чата они не нужны. В звонке с Евой аватар виден на экране, а вы отвечаете через микрофон. Камера кандидата для этого звонка не нужна.</p></details>
 <details><summary>Что попадает в отчёт?</summary><p>Должность, вопросы и ваши ответы. В этом примере у каждого вопроса есть подсказка для рекрутера, что можно уточнить на следующей встрече. Решение о найме остаётся за человеком.</p></details>
-<details><summary>Кто увидит мои ответы?</summary><p>Рабочий кабинет хранит текстовые ответы в этой вкладке. Они видны в обеих ролях. Внешней отправки нет. Чтобы сохранить их себе, скачайте отчёт перед закрытием. Не вводите личные данные.</p></details>
+<details><summary>Кто увидит мои ответы?</summary><p>Рабочий кабинет хранит текстовые ответы в этой вкладке. Они видны в обеих ролях. Чтобы сохранить их себе, скачайте отчёт перед закрытием. Звонок с аватаром проходит через Anam отдельно от учебного отклика. Для пробы используйте вымышленные данные.</p></details>
 </div></section>
 </main>
 <footer class="wrap"><a class="brand" href="#home"><img src="images/logo.svg" width="42" height="42" alt="">ева</a><button class="primary small" data-start>Попробовать демо</button></footer>
 <div id="portal" hidden></div><dialog id="demo" aria-label="Демонстрация интервью"><div class="dhead"><strong>Ева <span>Демо</span></strong><button id="close" aria-label="Закрыть">×</button></div><div id="stage"></div></dialog>
-<script src="main.js"></script>
+<script src="main.js?v=2"></script>
 <script src="calculator.js"></script>
 <script src="interview.js?v=17"></script>
 <script src="report.js"></script>
-<script src="events.js?v=18"></script><script src="portal.js?v=18"></script></body></html>
+<script src="events.js?v=19"></script><script src="portal.js?v=18"></script></body></html>

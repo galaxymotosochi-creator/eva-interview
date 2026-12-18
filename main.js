@@ -24,6 +24,6 @@ function setMode(m){
  mode=m;all('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===m));
  $('#rows').innerHTML=steps[m].map(([title,desc],i)=>'<div class="item"><button class="row"><svg viewBox="0 0 32 32" width="32" height="32" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'+title+'</button><p>'+desc+'</p></div>').join('');
  all('.row').forEach((el,i)=>el.onclick=()=>select(i));select(0);
- $('#view').textContent=m==='hr'?'Посмотреть пример отчёта':'Пройти демо-интервью';
+ $('#view').textContent=m==='hr'?'Открыть кабинет работодателя':'Пройти демо-интервью';
 }
 all('[data-mode]').forEach(x=>x.onclick=()=>setMode(x.dataset.mode));setMode(mode);
