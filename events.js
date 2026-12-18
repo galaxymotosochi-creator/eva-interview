@@ -1,7 +1,7 @@
 'use strict';
-all('[data-start]').forEach(b=>b.onclick=start);all('[data-report]').forEach(b=>b.onclick=()=>report());
+all('[data-start]').forEach(b=>b.onclick=()=>location.href="office.html#employee");all('[data-report]').forEach(b=>b.onclick=()=>report());
 function demoLink(){if(location.hash==="#interview"||location.hash==="#sample"){const sample=location.hash==="#sample";history.replaceState(null,"",location.pathname+location.search);sample?report():start()}} window.addEventListener("hashchange",demoLink);demoLink();
-$('#view').onclick=()=>mode==='hr'?report():start();
+$('#view').onclick=()=>mode==='hr'?report():location.assign('office.html#employee');
 ;(()=>{
 const tasks=Array.from(document.querySelectorAll('.role-options button'));
 const people=Array.from(document.querySelectorAll('.role-people button'));
@@ -29,5 +29,5 @@ tabs.forEach(t=>t.addEventListener('click',()=>tabs.forEach(b=>{
 })))})();
 
 ;(()=>{
- all('.hero-modes button:not(.testing)').forEach((b,k)=>b.onclick=()=>{resetDemo();videoMode=!!k;choose()});
+ all('.hero-modes button:not(.testing)').forEach((b,k)=>b.onclick=()=>{location.href='office.html#'+(k?'video':'chat')});
 })();

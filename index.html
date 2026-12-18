@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ева — ИИ-рекрутер в чате и по видео</title>
-<meta name="description" content="Примерьте роль кандидата. Пройдите пробное интервью с Евой в чате или по видео и посмотрите, какой отчёт получит работодатель.">
+<meta name="description" content="Примерьте роль менеджера по продажам. Пройдите пробное интервью с Евой в чате или по видео и посмотрите, какой отчёт получит работодатель.">
 <link rel="icon" href="images/logo.svg">
 <link rel="stylesheet" href="style.css">
 <!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
@@ -99,13 +99,15 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="portal.css"></head>
+<link rel="stylesheet" href="portal.css"><script>
+if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(location.hash))location.replace('office.html'+(['#entry','#employer'].includes(location.hash)?'':'#employee'))
+</script></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="atlas-lime" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.12 0.98 -0.10 0 0  -0.20 1.20 0 0 0  0.50 -0.10 0.60 0 0  0 0 0 1 0"/></filter></defs></svg>
 <header id="home"><div class="wrap bar">
 <a class="brand" href="#home" aria-label="Ева, на главную"><img src="images/logo.svg" width="46" height="46" alt="">ева</a>
 <nav id="links"><a href="#how">Как работает</a><a href="#features">Что умеет Ева</a><a href="#team">Для команды</a><a href="#calc">Калькулятор</a><a href="#faq">Вопросы</a></nav>
-<a class="dark small" href="#entry">Кабинеты ↗</a>
+<a class="dark small" href="office.html">Кабинеты ↗</a>
 <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </div></header>
 <main>
@@ -116,7 +118,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button type="button"><span class="art speech" aria-hidden="true"></span>В чате<span class="go" aria-hidden="true">↗</span></button>
 <button type="button"><span class="art microphone" aria-hidden="true"></span>По видео<span class="go" aria-hidden="true">↗</span></button>
 <button type="button" class="testing"><span class="testIcon" aria-hidden="true">✓</span>Тестирование<span class="go" aria-hidden="true">↗</span></button>
-</div><div class="links" style="justify-content:center"><a class="act" href="#try">Пройти весь отбор ↗</a></div><button class="link sampleLink" data-report>Пример отчёта</button></section></div>
+</div><div class="links" style="justify-content:center"><a class="act" href="office.html#employee">Кабинет сотрудника ↗</a></div><button class="link sampleLink" data-report>Пример отчёта</button></section></div>
 <section class="soft" id="how">
 <div class="wrap"><div class="section-top"><h2>Как работает <span>Ева</span></h2>
 <div class="switch" aria-label="Взгляд на собеседование"><button aria-pressed="true" data-mode="hr">Для бизнеса</button><button aria-pressed="false" data-mode="person">Для кандидата</button></div></div>
@@ -164,10 +166,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="result"><p>Экономия за месяц</p><output id="saved" aria-live="polite"></output><div class="meter"><div></div></div><div class="values"><span>Собеседования</span><strong id="manual"></strong></div><div class="values"><span>Просмотр отчётов</span><strong id="with"></strong></div><small>Ориентировочный расчёт без учёта подготовки и финальных встреч.</small></div>
 </section>
 <section class="soft" id="faq"><div class="wrap"><h2><span>Вопросы</span> и ответы</h2>
-<details><summary>Как проходит демо-интервью?</summary><p>Выберите чат или видео и одну из семи вакансий. Ответьте на три вопроса и откройте отчёт глазами работодателя.</p></details>
+<details><summary>Как проходит демо-интервью?</summary><p>Откройте кабинет сотрудника и заполните анкету менеджера по продажам. Вам доступны интервью, профессиональные задания и деловая игра. Переключитесь на работодателя, чтобы открыть отчёт.</p></details>
 <details><summary>Нужны ли камера и микрофон?</summary><p>Для чата нет. В видеодемо вы даёте доступ к камере и микрофону и сами запускаете запись каждого ответа. Вопросы можно прослушать, если браузер поддерживает озвучивание. Живой видеоаватар пока не подключён.</p></details>
 <details><summary>Что попадает в отчёт?</summary><p>Должность, вопросы и ваши ответы. В этом примере у каждого вопроса есть подсказка для рекрутера, что можно уточнить на следующей встрече. Решение о найме остаётся за человеком.</p></details>
-<details><summary>Кто увидит мои ответы?</summary><p>Демо работает в браузере. Ответы не отправляются работодателю и исчезают после закрытия окна интервью. Чтобы сохранить их себе, скачайте отчёт перед закрытием. Не вводите личные данные.</p></details>
+<details><summary>Кто увидит мои ответы?</summary><p>Рабочий кабинет хранит текстовые ответы в этой вкладке. Они видны в обеих ролях. Внешней отправки нет. Чтобы сохранить их себе, скачайте отчёт перед закрытием. Не вводите личные данные.</p></details>
 </div></section>
 </main>
 <footer class="wrap"><a class="brand" href="#home"><img src="images/logo.svg" width="42" height="42" alt="">ева</a><button class="primary small" data-start>Попробовать демо</button></footer>
@@ -176,4 +178,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="calculator.js"></script>
 <script src="interview.js?v=17"></script>
 <script src="report.js"></script>
-<script src="events.js"></script><script src="portal.js?v=17"></script></body></html>
+<script src="events.js?v=18"></script><script src="portal.js?v=18"></script></body></html>
