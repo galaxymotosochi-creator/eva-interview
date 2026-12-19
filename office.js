@@ -46,7 +46,7 @@ function stop(){
  if(rec?.state==='recording')rec.stop();rec=null;media?.getTracks().forEach(t=>t.stop());media=null;
  window.speechSynthesis?.cancel()
 }
-function nav(id){stop();page=id;idx=0;tab=0;level=0;render();window.scrollTo(0,0)}
+function nav(id){stop();if(id==='pulse'){pulseAnswers={};pulseDone=false;} page=id;idx=0;tab=0;level=0;render();window.scrollTo(0,0)}
 function render(){
  const hr=state.hr,j=get(),menu=hr?hireMenu:empMenu;
  const title=({edit:'Настройка вакансии',vacancy:'Карточка вакансии',sticker:'QR-наклейка',talk:'Интервью',tests:'Тестирование',report:hr?'Отклик':'Мой результат',form:'Анкета',case:'Деловая игра',exam:'Аттестация'})[page]||menu.find(x=>x[0]===page)?.[1]||'Кабинет';
@@ -139,16 +139,17 @@ const certs=[['Клиент просит 9% скидки.',['Согласова�
 function teamPage(j,a){
  if(state.hr){
  if(page==='learn')return trainingSettings();
- if(page==='pulse')return card('Настройка опросов',sel('Как часто спрашивать о нагрузке','cadence',periods,state.cadence??1)+hint('Расписание демонстрационное. Личные ответы не записываются.')+btn('saveTeam','Сохранить','lime'))+card('Пример сводки за месяц',pill('Вымышленные данные')+p('12 ответов')+['Поддержка коллег','Ясность задач','Комфортная нагрузка'].map((t,i)=>item(t,[92,75,58][i]+'%')+bars([92,75,58][i])).join(''));
+
  return card('Адаптация сотрудников',state.jobs.map((x,i)=>x.app?.status===6?item(x.app.form[0],x.app.lessons.filter(Boolean).length+' из 3 уроков / аттестация '+(x.app.score??'—')+check('Назначить план первой недели','trainingPerson.'+i,x.app.training??x.training!==false)+act(btn('train:'+i,'Назначить аттестацию'))):'').join('')||p('Выберите «В команде» в карточке кандидата после подтверждения найма.'))
  }
  if(a?.status!==6)return card('После трудоустройства',p('Здесь откроются материалы, аттестация и добровольный опрос после подтверждения приглашения.')+go('status','Мой отклик'));
  if(page==='learn'&&!(a.training??j.training!==false))return card('Обучение пока не назначено',go('status','Мой отбор'));
  if(page==='learn')return card('План первой недели',bars(a.lessons.filter(Boolean).length/3*100)+state.materials.map((x,i)=>'<div class="item"><h3>День '+[1,3,7][i]+'</h3>'+p(x)+check('Урок пройден','lesson.'+i,a.lessons[i])+'</div>').join('')+act(go('exam','К аттестации','lime')));
  if(page==='exam')return card('Аттестация по стандартам',pill(periods[state.periodIndex??2])+certs.map(([q,o],i)=>'<div class="item"><strong>'+q+'</strong>'+choices(o,a.exam[i],'exam.'+i)+'</div>').join('')+act(btn('cert','Проверить','lime'))+(a.score?p('Верно '+a.score):''));
- return card('Как прошла неделя?',pill(periods[state.cadence??1])+hint('Опрос добровольный. Ответы не сохраняются и не влияют на аттестацию.')+choices(['Всё хорошо','Бывало сложно','Очень тяжело'],null,'mood')+'<div id="follow"></div>'+act(btn('finishPulse','Завершить'),go('learn','Пропустить','white')))
+
 }
 function screen(j,a){
+ if(page==='pulse')return renderPulse();
  if(['team','learn','exam','pulse'].includes(page))return teamPage(j,a);
  if(state.hr){
  switch(page){
@@ -180,6 +181,7 @@ app.addEventListener('input',ev=>{
  const el=ev.target;if(!el.dataset.k)return;
  const [k,i,l,m]=el.dataset.k.split('.'),v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'||el.type==='range'||el.type==='radio'?+el.value:el.value;
  const j=get(),a=current();
+ if(k==='pulse'||k==='pulseAnswer')return pulseInput(k,[i,l],v);
  if(k==='index'){state.index=v;save();resetDecision();return nav(page)}
  if(k==='ed'){
  let ref=editor;const path=[i,l,m,...el.dataset.k.split('.').slice(4)].filter(x=>x!==undefined);
@@ -201,8 +203,7 @@ app.addEventListener('input',ev=>{
  if(k==='trainingPerson')state.jobs[i].app.training=v;
  if(k==='stickerText'){j.stickerText=v;renderSticker(j)}
  if(k==='material'){state.materials[i]=v;state.jobs.forEach(x=>{if(x.app)x.app.lessons[i]=false})}
- if(k==='mood'){document.querySelector('#follow').innerHTML=p(v?'Что стоит улучшить?':'Что помогло?')+choices(['Нагрузка','Поддержка','График','Обучение'],null,'reason');return}
- if(k!=='reason')save()
+ save()
 });
 function begin(j,t=0){editor=structuredClone(j);delete editor.app;delete editor.draft;delete editor.agree;nav('edit');tab=t;render()}
 function config(){
@@ -264,6 +265,7 @@ app.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');if(!el)return;
  const [op,n]=el.dataset.a.split(':'),i=+n;
  const j=get(),a=current();
+ if(page==='pulse'&&op.startsWith('pulse'))return pulseAction(op,i);
  if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
  if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|dictate|buildProfile|useProfile)$/.test(op))return profileAction(op,i);
  if(op==='drawer')return app.classList.toggle('open');
@@ -324,7 +326,6 @@ app.addEventListener('click',ev=>{
  if(op==='saveTeam')notify('Настройки сохранены');
  if(op==='train'){const x=state.jobs[i].app;x.exam=[];delete x.score;notify('Проверка назначена')}
  if(op==='cert'){if(certs.some((_,k)=>a.exam[k]==null))return notify('Ответьте на все вопросы');a.score=certs.filter((x,k)=>x[2]===a.exam[k]).length+' из 3'}
- if(op==='finishPulse'){nav('learn');return notify('Опрос завершён. Ответы не сохранены.')}
  save();render();
  if(op==='addTask'){
  const group=app.querySelectorAll('details')[i];group.open=true;group.querySelectorAll('textarea')[group.querySelectorAll('textarea').length-1].focus()
@@ -336,4 +337,4 @@ window.addEventListener('pagehide',stop);
 const publicVacancy=syncPublicVacancy();
 state.hr=!publicVacancy&&!['#employee','#video','#chat'].includes(location.hash);
 if(state.hr&&get().publicToken)state.index=0;
-resetDecision();nav(state.hr?'jobs':'job');
+resetDecision();nav(new URLSearchParams(location.search).get('section')==='pulse'?'pulse':state.hr?'jobs':'job');

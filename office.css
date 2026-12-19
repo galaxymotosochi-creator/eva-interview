@@ -46,3 +46,6 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
   body.printing-sticker #app :is(aside,header,.actions,.card,.crumb,.foot,h1,main > .wrap > .row,.wrap > label){display:none!important}
   body.printing-sticker .vacancy-sticker{display:block!important;max-width:90mm;margin:0 auto;break-inside:avoid;print-color-adjust:exact}
 }
+.pulse-question{min-width:0;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px}
+.pulse-question legend{padding-inline:6px;font-weight:700}
+.pulse-question .pick{display:inline-flex;margin:5px 5px 0 0}
