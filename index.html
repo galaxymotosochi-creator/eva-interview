@@ -99,7 +99,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=7"><script>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=8"><script>
 if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(location.hash))location.replace('office.html'+(['#entry','#employer'].includes(location.hash)?'':'#employee'))
 </script></head>
 <body>
@@ -155,8 +155,33 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
 <div class="quote" id="quote" aria-live="polite"></div></div>
 </div></div></section>
 <section id="features" class="wrap" aria-labelledby="feat-title">
-<h2 id="feat-title">Что умеет <span>Ева</span></h2>
-<p class="feat-note">В кабинете можно настроить отбор для менеджера по продажам и посмотреть путь кандидата. Ниже показано, как Ева помогает на каждом этапе найма.</p><div class="ev-menu" role="group" aria-label="Этапы подбора"><button aria-pressed="false" aria-controls="ev0"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="4"/><path d="M11 9V5h10v4M3 16q13 6 26 0M16 17v5"/></svg>Вакансия</button><button aria-pressed="false" aria-controls="ev1"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="24" rx="4"/><rect x="11" y="2" width="10" height="6" rx="2"/><path d="m9 15 2 2 4-5m3 3h5M9 23h14"/></svg>Вопросы</button><button aria-pressed="true" aria-controls="ev2"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="20" height="20" rx="5"/><path d="m22 13 8-5v16l-8-5M8 14v4m4-8v12m4-9v6"/></svg>Беседа</button><button aria-pressed="false" aria-controls="ev3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h14l6 6v20H6zM19 3v7h7M11 16h10m-10 5h6"/></svg>Отчёт</button><button aria-pressed="false" aria-controls="ev4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M2 28c0-12 20-12 20 0m-1-14 3 3 6-7"/></svg>Выбор</button></div><div class="ev-view" aria-live="polite"><article id="ev0" hidden><div><h3>От вакансии до приглашения</h3><p>Ева готовит текст по вашим условиям и после одобрения публикует его на подключённых площадках. Сверяет отклики с требованиями и отправляет ссылку на интервью.</p></div><aside><strong>Что уточнить по резюме</strong>«Вы работали с розницей. Сколько магазинов вы сопровождали одновременно?»</aside></article><article id="ev1" hidden><div><h3>Вопросы под вашу задачу</h3><p>Ева предлагает вопросы и критерии оценки. Вы добавляете свои вопросы, выбираете обязательные навыки и задаёте проходной балл.</p></div><aside><strong>Задача для администратора</strong>«На одно время записались два клиента. Оба уже в салоне. Что вы им предложите?»</aside></article><article id="ev2" ><div><h3>Ева уточняет детали</h3><p>В чате кандидат пишет ответы, а на видео говорит с Евой. В обоих форматах Ева задаёт уточняющие вопросы и предлагает задачи из рабочей практики.</p></div><aside><strong>Фрагмент интервью</strong><b>Кандидат</b> Мы перевели сеть салонов на новую систему учёта.<br><b>Ева</b> А за какую часть перехода отвечали лично вы?</aside></article><article id="ev3" hidden><div><h3>Оценка с примерами</h3><p>Ева подкрепляет оценку каждого навыка цитатами и отмечает, где не хватает данных. С согласия кандидата сохраняет переписку или видеозапись с расшифровкой.</p></div><aside><strong>Из отчёта о кандидате</strong>«Сначала я перенесла копию базы одного салона и сверила записи».<br><b>Стоит уточнить</b> Как проверяли остальные филиалы?</aside></article><article id="ev4" hidden><div><h3>Кого позвать на встречу</h3><p>Ева сравнивает ответы по единым критериям, готовит вопросы к личной встрече и с разрешения кандидата запрашивает рекомендации. Решение принимаете вы.</p></div><aside><strong>Вопрос для финальной встречи</strong>«В резюме указано пять филиалов, а в интервью вы рассказали о двух. Какую роль вы играли в остальных трёх?»</aside></article></div><div class="feat-actions"><button class="primary" data-start>Пройти демо-интервью</button></div>
+  <h2 id="feat-title">Что умеет <span>Ева</span></h2>
+  <div class="capabilities">
+    <article class="capability capability-hire">
+      <img class="capability-icon" src="images/eva-hiring-v2.webp" width="72" height="72" alt="">
+      <h3>Найм</h3>
+      <p>Настройте отбор под вакансию. Укажите важные навыки, добавьте тесты и подготовьте объявление с QR-кодом для печати.</p>
+      <div class="capability-example"><strong>Например</strong>Для менеджера по продажам важны переговоры и работа с возражениями. Добавьте задания на эти навыки.</div>
+    </article>
+    <article class="capability capability-talk">
+      <span class="art microphone capability-icon" aria-hidden="true"></span>
+      <h3>Собеседования</h3>
+      <p>Кандидат может ответить на вопросы в чате или поговорить с аватаром Евы. В учебном кабинете видны ответы и результаты заданий.</p>
+      <div class="capability-example"><strong>Пример вопроса</strong>«Клиент говорит, что у конкурента дешевле. Как вы продолжите разговор?»</div>
+    </article>
+    <article class="capability capability-learn">
+      <img class="capability-icon" src="images/eva-learning-v2.webp" width="72" height="72" alt="">
+      <h3>Обучение и адаптация</h3>
+      <p>Назначьте план первых дней по вакансии или конкретному сотруднику. Добавьте инструкции и проверьте, как новичок понял правила работы.</p>
+      <div class="capability-example"><strong>Пример задания</strong>После учебного звонка внесите в CRM договорённости и дату следующего контакта.</div>
+    </article>
+    <article class="capability capability-pulse">
+      <img class="capability-icon" src="images/eva-pulse-v2.webp" width="72" height="72" alt="">
+      <h3>Психологическая поддержка</h3>
+      <p>Добровольные опросы «Пульса команды» помогают заметить сигналы перегрузки. В сводке видно, какие рабочие трудности стоит обсудить с командой.</p>
+      <div class="capability-example"><strong>В планах — разговор с Евой</strong>Сотрудник сможет обсудить, что его беспокоит на работе, и сформулировать, какая поддержка ему нужна. Для диагностики и лечения нужна помощь специалиста.</div>
+    </article>
+  </div>
 </section>
 <section class="wrap showcase" id="rules">
 <h2>Ваши правила — <span>ваша Ева</span></h2>
@@ -210,4 +235,4 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
 <script src="calculator.js"></script>
 <script src="interview.js?v=17"></script>
 <script src="report.js"></script>
-<script src="events.js?v=20"></script><script src="portal.js?v=19"></script></body></html>
+<script src="events.js?v=21"></script><script src="portal.js?v=19"></script></body></html>

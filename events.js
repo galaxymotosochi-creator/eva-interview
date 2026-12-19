@@ -21,10 +21,3 @@ example.querySelector('p').textContent=question;
 }
 cases.forEach(([j],i)=>{for(const b of [tasks[i],people[j]]) b.addEventListener('click',()=>showRole(i))});
 })();
-
-;(()=>{const tabs=document.querySelectorAll('.ev-menu button');
-tabs.forEach(t=>t.addEventListener('click',()=>tabs.forEach(b=>{
- b.setAttribute('aria-pressed',String(t===b));
- document.getElementById(b.getAttribute('aria-controls')).hidden=t!==b;
-})))})();
-
