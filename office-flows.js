@@ -5,15 +5,8 @@ function vacancyWorkspace(job) {
  return card('', '<h2>'+e(job.title)+'</h2>'+p([job.salary,job.city,job.hours].filter(Boolean).join(' / '))+act(btn('edit','Редактировать вакансию','white'),go('invite','Ссылка кандидату','white'),go('sticker','Создать QR-код','lime')), 'banner')+
    '<div class="vacancy-actions">'+
    card('Тесты для кандидатов',p(count ? 'Назначено заданий: '+count : 'Тесты не назначены')+btn('edit:4','Назначить тесты','lime'))+
-   card('Обучение после найма',p(job.training===false?'План не назначен':'План первой недели назначен')+go('learn','Настроить обучение'))+'</div>';
-}
-
-function trainingSettings() {
- return card('Назначить обучение вакансии',state.jobs.map((job,index)=>
-   '<div class="item">'+check(job.title,'training.'+index,job.training!==false)+'</div>').join('')+
-   hint('План первой недели откроется после принятия приглашения. Индивидуальное назначение можно изменить в разделе «Команда».'))+
-   card('План первой недели',state.materials.map((text,index)=>field('День '+[1,3,7][index],'material.'+index,text,true)).join('')+
-   act(btn('saveTeam','Сохранить','lime')));
+   card('Обучение по должности',p(learningData().assignments.filter(a=>a.target==='position'&&normalizePosition(a.position)===normalizePosition(job.title)).length+' программ назначено')+
+   btn('learningAssignJob','Назначить обучение'))+'</div>';
 }
 
 function syncPublicVacancy() {

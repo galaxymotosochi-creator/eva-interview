@@ -59,3 +59,6 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .pulse-question{min-width:0;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px}
 .pulse-question legend{padding-inline:6px;font-weight:700}
 .pulse-question .pick{display:inline-flex;margin:5px 5px 0 0}
+[data-l], [data-learning-files]{min-width:0;max-width:100%}
+[data-learning-files]{font-size:14px}
+[data-learning-files]::file-selector-button{border:0;border-radius:10px;background:#eee7fc;color:#202735;font:inherit;padding:8px 10px;margin-right:8px}

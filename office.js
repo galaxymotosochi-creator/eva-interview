@@ -53,7 +53,7 @@ function render(){
  const side=menu.map(x=>x.length===1?'<small>'+x[0]+'</small>':'<button class="'+(page===x[0]?'active':'')+'" data-a="go:'+x[0]+'">'+icon(x[2])+x[1]+'</button>').join('');
  app.className='';
  app.innerHTML='<div class="shade" data-a="drawer"></div><aside><a class="logo" href="./"><img src="images/logo.svg" alt="">ева<small>Демо</small></a><button aria-label="Закрыть" class="close" data-a="drawer">'+icon(11)+'</button>'+side+'<div class="bottom"><button data-a="reset">Сбросить демо</button><a href="./#try-eva">← Выйти из демо</a></div></aside><main><header><button class="hamb" aria-label="Меню" data-a="drawer">'+icon(10)+'</button><div class="role-label">'+(hr?'Кабинет работодателя':'Кабинет сотрудника')+'</div><div class="who">'+person(hr?state.company:current()?.form[0]||'Анна Смирнова')+'</div></header><div class="wrap"><div class="row"><span class="crumb">'+(hr?'Компания':'Личный кабинет')+' / '+e(state.company)+'</span>'+pill('Учебная среда')+'</div><h1>'+title+'</h1>'+
- (hr&&state.jobs.length>1&&['learn','sticker'].includes(page)?sel('Вакансия','index',state.jobs.map(x=>x.title),state.index):'')+
+ (hr&&state.jobs.length>1&&page==='sticker'?sel('Вакансия','index',state.jobs.map(x=>x.title),state.index):'')+
  screen(j,current())+'<p class="foot muted">Используйте вымышленные данные. '+(persist?'Прогресс сохраняется до закрытия вкладки.':'Прогресс не сохраняется при обновлении.')+' Видео доступно до обновления страницы. Внешних отправок нет.</p></div></main>';
  if(page==='sticker')renderSticker(j);
 }
@@ -137,20 +137,14 @@ function reportView(j,a){
 const periods=['Раз в неделю','Раз в две недели','Раз в месяц','Раз в квартал'];
 const certs=[['Клиент просит 9% скидки.',['Согласовать с руководителем','Сразу предоставить'],0],['После звонка в CRM нужно сохранить',['Только сумму','Задачу, дату и ответственного'],1],['Для презентации используем',['Данные другого магазина','Учебную базу'],1]];
 function teamPage(j,a){
- if(state.hr){
- if(page==='learn')return trainingSettings();
-
- return card('Адаптация сотрудников',state.jobs.map((x,i)=>x.app?.status===6?item(x.app.form[0],x.app.lessons.filter(Boolean).length+' из 3 уроков / аттестация '+(x.app.score??'—')+check('Назначить план первой недели','trainingPerson.'+i,x.app.training??x.training!==false)+act(btn('train:'+i,'Назначить аттестацию'))):'').join('')||p('Выберите «В команде» в карточке кандидата после подтверждения найма.'))
- }
- if(a?.status!==6)return card('После трудоустройства',p('Здесь откроются материалы, аттестация и добровольный опрос после подтверждения приглашения.')+go('status','Мой отклик'));
- if(page==='learn'&&!(a.training??j.training!==false))return card('Обучение пока не назначено',go('status','Мой отбор'));
- if(page==='learn')return card('План первой недели',bars(a.lessons.filter(Boolean).length/3*100)+state.materials.map((x,i)=>'<div class="item"><h3>День '+[1,3,7][i]+'</h3>'+p(x)+check('Урок пройден','lesson.'+i,a.lessons[i])+'</div>').join('')+act(go('exam','К аттестации','lime')));
- if(page==='exam')return card('Аттестация по стандартам',pill(periods[state.periodIndex??2])+certs.map(([q,o],i)=>'<div class="item"><strong>'+q+'</strong>'+choices(o,a.exam[i],'exam.'+i)+'</div>').join('')+act(btn('cert','Проверить','lime'))+(a.score?p('Верно '+a.score):''));
-
+ if(a?.status!==6)return card('После трудоустройства',p('Аттестация доступна после принятия приглашения.')+go('status','Мой отбор'));
+ return card('Аттестация по стандартам',pill(periods[state.periodIndex??2])+certs.map(([q,o],i)=>'<div class="item"><strong>'+q+'</strong>'+choices(o,a.exam[i],'exam.'+i)+'</div>').join('')+act(btn('cert','Проверить','lime'))+(a.score?p('Верно '+a.score):''));
 }
 function screen(j,a){
  if(page==='pulse')return renderPulse();
- if(['team','learn','exam','pulse'].includes(page))return teamPage(j,a);
+ if(page==='learn')return state.hr?employerLearning():employeeLearning();
+ if(page==='team'&&state.hr)return learningTeam();
+ if(page==='exam')return teamPage(j,a);
  if(state.hr){
  switch(page){
  case 'vacancy':return act(go('jobs','← Все вакансии','white'))+vacancyWorkspace(j);
@@ -179,7 +173,7 @@ function screen(j,a){
 let decision={};
 function resetDecision(){const a=current();decision={notes:a?.notes||'',date:a?.date||'',status:a?.status||1}}
 app.addEventListener('input',ev=>{
- const el=ev.target;if(!el.dataset.k)return;
+ const el=ev.target;if(el.dataset.l)return learningInput(el);if(!el.dataset.k)return;
  const [k,i,l,m]=el.dataset.k.split('.'),v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'||el.type==='range'||el.type==='radio'?+el.value:el.value;
  const j=get(),a=current();
  if(k==='pulse'||k==='pulseAnswer')return pulseInput(k,[i,l],v);
@@ -206,6 +200,7 @@ app.addEventListener('input',ev=>{
  if(k==='material'){state.materials[i]=v;state.jobs.forEach(x=>{if(x.app)x.app.lessons[i]=false})}
  save()
 });
+app.addEventListener('change',learningFiles);
 function begin(j,t=0){editor=structuredClone(j);delete editor.app;delete editor.draft;delete editor.agree;nav('edit');tab=t;render()}
 function config(){
  const j=editor;
@@ -266,6 +261,7 @@ app.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');if(!el)return;
  const [op,n]=el.dataset.a.split(':'),i=+n;
  const j=get(),a=current();
+ if(op.startsWith('learning')&&['learn','team','vacancy'].includes(page))return learningAction(op,n);
  if(page==='pulse'&&op.startsWith('pulse'))return pulseAction(op,i);
  if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
  if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|dictate|buildProfile|useProfile)$/.test(op))return profileAction(op,i);
@@ -338,4 +334,5 @@ window.addEventListener('pagehide',stop);
 const publicVacancy=syncPublicVacancy();
 state.hr=!publicVacancy&&!['#employee','#video','#chat'].includes(location.hash);
 if(state.hr&&get().publicToken)state.index=0;
-resetDecision();nav(new URLSearchParams(location.search).get('section')==='pulse'?'pulse':state.hr?'jobs':'job');
+const startSection=new URLSearchParams(location.search).get('section');
+resetDecision();nav(['pulse','learn'].includes(startSection)?startSection:state.hr?'jobs':'job');
