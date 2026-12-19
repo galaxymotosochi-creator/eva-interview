@@ -5,8 +5,7 @@ function vacancyWorkspace(job) {
  return card('', '<h2>'+e(job.title)+'</h2>'+p([job.salary,job.city,job.hours].filter(Boolean).join(' / '))+act(btn('edit','Редактировать вакансию','white'),go('invite','Ссылка кандидату','white'),go('sticker','Создать QR-код','lime')), 'banner')+
    '<div class="vacancy-actions">'+
    card('Тесты для кандидатов',p(count ? 'Назначено заданий: '+count : 'Тесты не назначены')+btn('edit:4','Назначить тесты','lime'))+
-   card('Обучение после найма',p(job.training===false?'План не назначен':'План первой недели назначен')+go('learn','Настроить обучение'))+
-   card('Наклейка о вакансии',p('Подготовьте объявление с QR-кодом для печати.')+go('sticker','Создать QR-код'))+'</div>';
+   card('Обучение после найма',p(job.training===false?'План не назначен':'План первой недели назначен')+go('learn','Настроить обучение'))+'</div>';
 }
 
 function trainingSettings() {

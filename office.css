@@ -34,7 +34,7 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .eva-intro img{flex:none}
 @media(max-width:480px){.eva-intro img{width:26px;height:26px}.eva-intro{gap:8px}}
 .role-label{font-size:clamp(14px,2vw,17px);font-weight:750}
-.vacancy-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vacancy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .vacancy-actions .card{min-width:0}
 .vacancy-toolbar{margin-bottom:20px}
 .vacancy-sticker{max-width:430px;margin:20px auto;text-align:center;border:1px solid #c5acee;border-radius:26px;background:#faf6ff;color:#202735;overflow-wrap:anywhere;overflow:hidden}
