@@ -5,12 +5,17 @@
 .product-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,3vw,34px);border:1px solid #fff9;border-radius:28px;background:linear-gradient(145deg,var(--wash),var(--tint));box-shadow:0 12px 30px #29223e09;transition:transform .2s ease}
 .product-card:hover{transform:translateY(-4px)}
 .product-card:focus-visible{outline:3px solid #753dd0;outline-offset:3px}
-.product-card.hiring{--wash:#f6ffda;--tint:#e7fca6;--ink:#355000;--glass:#bdf226;--edge:#83ae16}
-.product-card.learning{--wash:#f7efff;--tint:#e5d5ff;--ink:#481b8c;--glass:#c5a1ff;--edge:#9c65e5}
-.product-card.pulse{--wash:#f6f1ff;--tint:#ddd2fa;--ink:#552779;--glass:#d9b8ff;--edge:#a770d7}
-.product-card .glass-icon{display:grid;place-items:center;position:relative;width:65px;height:65px;margin-top:-43px;margin-bottom:18px;border:2px solid #fff8;border-radius:20px;transform:rotate(-9deg);color:var(--ink);background:linear-gradient(140deg,#ffffffe0 0%,var(--glass) 44%,#ffffff65 74%,var(--glass) 100%);box-shadow:inset 0 0 6px var(--edge),inset 0 -3px 4px #fff9,0 6px 12px #2c22462b}
-.glass-icon::before{content:"";position:absolute;inset:4px;border:1px solid #fff9;border-radius:15px;pointer-events:none}
-.glass-icon svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #fff8)}
+.product-card.hiring{--wash:#f6ffda;--tint:#e7fca6;--ink:#355000}
+.product-card.learning{--wash:#f7efff;--tint:#e5d5ff;--ink:#481b8c}
+.product-card.pulse{--wash:#f6f1ff;--tint:#ddd2fa;--ink:#552779}
+.product-card .glass-icon{
+  display:block;
+  width:72px;
+  height:72px;
+  object-fit:contain;
+  margin:-45px 0 13px;
+  filter:drop-shadow(0 5px 6px #29223e26);
+}
 .product-card h2{font-size:clamp(22px,2.4vw,36px);margin:0 0 8px;line-height:1.12}
 .product-card .summary{font-size:clamp(14px,1.5vw,17px);line-height:1.48;margin-bottom:18px;font-weight:500}
 .product-card .arrow{margin-top:auto;color:var(--ink);font-weight:750;font-size:14px}
@@ -39,13 +44,10 @@
     text-align:center;
   }
   .product-card .glass-icon{
-    width:clamp(34px,10vw,50px);
-    height:clamp(34px,10vw,50px);
-    margin:0 0 8px;
-    border-radius:13px;
+    width:clamp(44px,13vw,60px);
+    height:clamp(44px,13vw,60px);
+    margin:-5px 0 3px;
   }
-  .glass-icon::before{inset:3px;border-radius:9px}
-  .glass-icon svg{width:63%;height:63%}
   .product-card h2{
     display:grid;
     place-items:center;
