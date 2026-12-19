@@ -8,12 +8,14 @@
 .product-card.hiring{--wash:#f6ffda;--tint:#e7fca6;--ink:#355000}
 .product-card.learning{--wash:#f7efff;--tint:#e5d5ff;--ink:#481b8c}
 .product-card.pulse{--wash:#f6f1ff;--tint:#ddd2fa;--ink:#552779}
+.product-card .glass-icon,.try-eva .art{width:clamp(76px,9vw,104px)}
 .product-card .glass-icon{
   display:block;
-  width:72px;
-  height:72px;
+  height:auto;
+  aspect-ratio:1;
   object-fit:contain;
-  margin:-45px 0 13px;
+  margin:-52px 0 7px;
+  animation:float 7s ease-in-out infinite;
   filter:drop-shadow(0 5px 6px #29223e26);
 }
 .product-card h2{font-size:clamp(22px,2.4vw,36px);margin:0 0 8px;line-height:1.12}
@@ -44,9 +46,7 @@
     text-align:center;
   }
   .product-card .glass-icon{
-    width:clamp(44px,13vw,60px);
-    height:clamp(44px,13vw,60px);
-    margin:-5px 0 3px;
+    margin:-17px 0 3px;
   }
   .product-card h2{
     display:grid;
@@ -61,6 +61,9 @@
     margin-bottom:8px;
   }
   .product-card .arrow{font-size:13px}
+}
+@media(max-width:900px){
+  .product-card .glass-icon,.try-eva .art{width:76px}
 }
 @media(max-width:410px){
   .try-eva .hero-modes button{font-size:13px;padding-inline:3px}
