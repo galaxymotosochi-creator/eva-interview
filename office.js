@@ -49,7 +49,7 @@ function stop(){
 function nav(id){stop();if(id==='pulse'){pulseAnswers={};pulseDone=false;} page=id;idx=0;tab=0;level=0;render();window.scrollTo(0,0)}
 function render(){
  const hr=state.hr,j=get(),menu=hr?hireMenu:empMenu;
- const title=({edit:'Настройка вакансии',vacancy:'Карточка вакансии',sticker:'QR-наклейка',talk:'Интервью',tests:'Тестирование',report:hr?'Отклик':'Мой результат',form:'Анкета',case:'Деловая игра',exam:'Аттестация'})[page]||menu.find(x=>x[0]===page)?.[1]||'Кабинет';
+ const title=({edit:'Настройка вакансии',vacancy:'Карточка вакансии',sticker:'QR-наклейка',invite:'Ссылка кандидату',talk:'Интервью',tests:'Тестирование',report:hr?'Отклик':'Мой результат',form:'Анкета',case:'Деловая игра',exam:'Аттестация'})[page]||menu.find(x=>x[0]===page)?.[1]||'Кабинет';
  const side=menu.map(x=>x.length===1?'<small>'+x[0]+'</small>':'<button class="'+(page===x[0]?'active':'')+'" data-a="go:'+x[0]+'">'+icon(x[2])+x[1]+'</button>').join('');
  app.className='';
  app.innerHTML='<div class="shade" data-a="drawer"></div><aside><a class="logo" href="./"><img src="images/logo.svg" alt="">ева<small>Демо</small></a><button aria-label="Закрыть" class="close" data-a="drawer">'+icon(11)+'</button>'+side+'<div class="bottom"><button data-a="reset">Сбросить демо</button><a href="./#try-eva">← Выйти из демо</a></div></aside><main><header><button class="hamb" aria-label="Меню" data-a="drawer">'+icon(10)+'</button><div class="role-label">'+(hr?'Кабинет работодателя':'Кабинет сотрудника')+'</div><div class="who">'+person(hr?state.company:current()?.form[0]||'Анна Смирнова')+'</div></header><div class="wrap"><div class="row"><span class="crumb">'+(hr?'Компания':'Личный кабинет')+' / '+e(state.company)+'</span>'+pill('Учебная среда')+'</div><h1>'+title+'</h1>'+
@@ -154,10 +154,11 @@ function screen(j,a){
  if(state.hr){
  switch(page){
  case 'vacancy':return act(go('jobs','← Все вакансии','white'))+vacancyWorkspace(j);
+ case 'invite':return act(go('jobs','← Все вакансии','white'))+inviteSettings(j);
  case 'sticker':return act(go('vacancy','← К вакансии','white'))+stickerSettings(j);
  case 'edit':return editView(editor);
- case 'jobs':return act(btn('new','+ Создать вакансию','lime'))+
-   state.jobs.filter(job=>!job.publicToken).map(x=>{const i=state.jobs.indexOf(x);return card('',row('<h2>'+e(x.title)+'</h2>',pill(stage(x.app)))+p([x.salary,x.city,x.hours].filter(Boolean).join(' / '))+act(btn('vacancy:'+i,'Открыть вакансию'),btn('copy:'+i,'Дублировать','white')))}).join('');
+ case 'jobs':return '<div class="vacancy-toolbar">'+btn('new','+ Создать вакансию','lime')+'</div>'+
+   state.jobs.filter(job=>!job.publicToken).map(x=>{const i=state.jobs.indexOf(x);return card('',row('<h2>'+e(x.title)+'</h2>',pill(stage(x.app)))+p([x.salary,x.city,x.hours].filter(Boolean).join(' / '))+act(btn('vacancy:'+i,'Открыть вакансию'),btn('invite:'+i,'Ссылка кандидату','white'),btn('sticker:'+i,'Создать QR-код','white'),btn('copy:'+i,'Дублировать','white')))}).join('');
  case 'inbox':return card('Отклики на вакансии',state.jobs.map((x,i)=>!x.app?'':'<div class="item">'+row(person(x.app.form[0]),pill(stage(x.app)))+p(x.title)+btn('review:'+i,'Открыть отклик ↗')+'</div>').join('')||p('В этой вкладке пока нет откликов.'));
  case 'tests':return card('Банк заданий',skills.map((n,k)=>item(n,pill(j.enabled[k]?j.quiz.filter(x=>x[0]===k).length+' заданий':'Выключено'))).join('')+act(btn('edit:4','Изменить тесты','lime'),btn('edit:5','Веса и порог')))+(a?.result?card('Результат',result(a.result,j)):'');
  case 'talk':return card('Видеозвонок с Евой',p('Попробуйте короткое интервью с говорящим аватаром.')+'<a class="btn lime" href="./video-demo.html" target="_blank" rel="noopener">Открыть тестовый звонок ↗</a>')+card('Сценарий',pill(formats[j.format])+j.interview.map((x,i)=>item((i+1)+'. '+x)).join('')+act(btn('edit:3','Настроить','lime')))+(a?card('Ответы',transcript(j,a)):'');
@@ -271,9 +272,9 @@ app.addEventListener('click',ev=>{
  if(op==='drawer')return app.classList.toggle('open');
  if(op==='go'){resetDecision();return nav(n)}
  if(op==='reset'){if(confirm('Удалить учебные данные этой вкладки?')){stop();sessionStorage.removeItem(key);location.reload()}return}
- if(op==='vacancy'||op==='review'){state.index=i;save();resetDecision();return nav(op==='review'?'report':'vacancy')}
+ if(['vacancy','review','invite','sticker'].includes(op)){state.index=i;save();resetDecision();return nav(op==='review'?'report':op)}
  if(op==='copyVacancy'){
-   try{navigator.clipboard.writeText(stickerLink(j)).then(()=>notify('Ссылка скопирована')).catch(()=>notify('Браузер заблокировал копирование'))}
+   try{navigator.clipboard.writeText(stickerLink(j)).then(()=>notify('Ссылка скопирована')).catch(()=>{document.querySelector('#candidate-link')?.select();notify('Скопируйте ссылку из поля или откройте «Ссылка кандидату»')})}
    catch(error){notify(error.message)}
    return
  }

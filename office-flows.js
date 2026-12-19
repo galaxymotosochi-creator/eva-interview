@@ -2,11 +2,11 @@
 
 function vacancyWorkspace(job) {
  const count = tasks(job).length;
- return card('', '<h2>'+e(job.title)+'</h2>'+p([job.salary,job.city,job.hours].filter(Boolean).join(' / '))+act(btn('edit','Редактировать вакансию','white')), 'banner')+
+ return card('', '<h2>'+e(job.title)+'</h2>'+p([job.salary,job.city,job.hours].filter(Boolean).join(' / '))+act(btn('edit','Редактировать вакансию','white'),go('invite','Ссылка кандидату','white'),go('sticker','Создать QR-код','lime')), 'banner')+
    '<div class="vacancy-actions">'+
    card('Тесты для кандидатов',p(count ? 'Назначено заданий: '+count : 'Тесты не назначены')+btn('edit:4','Назначить тесты','lime'))+
    card('Обучение после найма',p(job.training===false?'План не назначен':'План первой недели назначен')+go('learn','Настроить обучение'))+
-   card('Наклейка о вакансии',p('Подготовьте объявление с QR-кодом для печати.')+go('sticker','Создать наклейку'))+'</div>';
+   card('Наклейка о вакансии',p('Подготовьте объявление с QR-кодом для печати.')+go('sticker','Создать QR-код'))+'</div>';
 }
 
 function trainingSettings() {
@@ -32,18 +32,33 @@ function syncPublicVacancy() {
  }catch{return false}
 }
 
+function inviteSettings(job) {
+ try {
+   const url=stickerLink(job);
+   return card('Приглашение на вакансию',p(job.title)+
+     '<label>Ссылка для кандидата<input id="candidate-link" type="url" readonly value="'+e(url)+'"></label>'+
+     act(btn('copyVacancy','Скопировать ссылку','lime'),'<a class="btn white" href="'+e(url)+'" target="_blank" rel="noopener">Открыть как кандидат ↗</a>')+
+     hint('Скопируйте ссылку и отправьте её в удобном вам мессенджере.'))+
+     card('Что увидит кандидат',item('Вакансия','Должность, зарплата, город и график')+
+       item('Учебный отбор','Анкета, интервью и задания по продажам')+
+       hint('Отклики в демо остаются в браузере кандидата. Для передачи откликов в кабинет работодателя потребуется сервер.'));
+ } catch(error) {
+   return card('Ссылка для кандидата',p(error.message)+btn('edit','Редактировать вакансию'));
+ }
+}
+
 function stickerSettings(job) {
- return card('Текст наклейки',field('Призыв к кандидату','stickerText',job.stickerText??'Сканируйте QR-код, чтобы посмотреть вакансию.')+
+ return card('Текст наклейки',field('Призыв к кандидату','stickerText',job.stickerText??'Сканируйте, чтобы узнать условия и попробовать отбор')+
    hint('По QR открывается объявление с названием, городом, зарплатой и графиком. Для теста на другом телефоне доступны учебные задания. Отклики по ссылке не пересылаются между устройствами.')+
    act(btn('copyVacancy','Скопировать ссылку','white'),btn('printSticker','Печать наклейки','lime')))+
    '<section id="vacancy-sticker" class="vacancy-sticker" aria-label="Макет наклейки"></section>';
 }
 
 function stickerLink(job) {
- const payload = [job.title,job.city,job.salary,job.hours,job.stickerText??'Сканируйте QR-код, чтобы посмотреть вакансию.'];
+ const payload = [job.title,job.city,job.salary,job.hours,''];
  const bytes = new TextEncoder().encode(JSON.stringify(payload));
  const token = btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
- if(token.length>1300)throw new Error('Сократите условия вакансии или текст наклейки.');
+ if(token.length>1300)throw new Error('Сократите название, город, зарплату или график вакансии.');
  return new URL('office.html#vacancy='+token,location.href).href;
 }
 
@@ -55,11 +70,12 @@ function renderSticker(job) {
    qr.addData(stickerLink(job),'Byte');
    qr.make();
    const svg=qr.createSvgTag({cellSize:4,margin:16,scalable:true});
-   target.innerHTML='<img class="sticker-logo" src="images/logo.svg" alt="Ева">'+
-     '<div class="sticker-kicker">Открыта вакансия</div><h2>'+e(job.title)+'</h2>'+
-     p([job.city,job.salary,job.hours].filter(Boolean).join(' / '))+
-     '<div class="sticker-qr" role="img" aria-label="QR-код вакансии">'+svg+'</div>'+
-     p(job.stickerText??'Сканируйте QR-код, чтобы посмотреть вакансию.');
+   target.innerHTML='<div class="sticker-head"><div class="sticker-brand"><img class="sticker-logo" src="images/logo.svg" alt="">ева</div>'+
+     '<div class="sticker-kicker">Ищем сотрудника</div><h2>'+e(job.title)+'</h2>'+
+     (job.salary?'<div class="sticker-salary"><small>Зарплата</small><strong>'+e(job.salary)+'</strong></div>':'')+
+     p([job.city,job.hours].filter(Boolean).join(' · '))+'</div>'+
+     '<div class="sticker-bottom"><div class="sticker-qr" role="img" aria-label="QR-код вакансии">'+svg+'</div>'+
+     p(job.stickerText??'Сканируйте, чтобы узнать условия и попробовать отбор')+'</div>';
    return true;
  }catch(error){target.textContent=error instanceof Error?error.message:'Не удалось создать QR-код';return false}
 }
