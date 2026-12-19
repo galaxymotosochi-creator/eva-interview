@@ -28,6 +28,3 @@ tabs.forEach(t=>t.addEventListener('click',()=>tabs.forEach(b=>{
  document.getElementById(b.getAttribute('aria-controls')).hidden=t!==b;
 })))})();
 
-;(()=>{
- all('[data-demo-url]').forEach(button=>button.onclick=()=>location.assign(button.dataset.demoUrl));
-})();

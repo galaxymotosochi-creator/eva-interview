@@ -99,7 +99,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=5"><script>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=6"><script>
 if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(location.hash))location.replace('office.html'+(['#entry','#employer'].includes(location.hash)?'':'#employee'))
 </script></head>
 <body>
@@ -128,13 +128,34 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
   <h2>Пульс команды</h2><span class="summary">Опросы о нагрузке и поддержке</span><span class="arrow">Подробнее →</span>
 </a>
 </div></section></div>
-<section class="spotlight try-eva" id="try-eva"><div class="wrap">
-<h2>Попробовать <span>Еву</span></h2>
-<div class="hero-modes">
-<button type="button" data-demo-url="office.html#chat"><span class="art speech" aria-hidden="true"></span>В чате<span class="go" aria-hidden="true">↗</span></button>
-<button type="button" data-demo-url="video-demo.html?release=3"><span class="art microphone" aria-hidden="true"></span>Звонок с Евой<span class="go" aria-hidden="true">↗</span></button>
-<button type="button" class="testing"><span class="testIcon" aria-hidden="true">✓</span>Тестирование<span class="go" aria-hidden="true">↗</span></button>
-</div></div></section>
+<section class="try-eva" id="try-eva" aria-labelledby="try-title">
+  <div class="wrap">
+    <div class="demo-intro">
+      <h2 id="try-title">Пройти <span>демо отбора</span></h2>
+      <p>Примерьте роль кандидата на вакансию менеджера по продажам.</p>
+      <details class="demo-options">
+        <summary>Выбрать формат</summary>
+        <div class="demo-menu">
+          <a href="office.html#chat">
+            <span class="art speech" aria-hidden="true"></span>
+            <strong>Интервью в чате</strong>
+            <span>Заполните анкету и ответьте на вопросы Евы текстом.</span>
+          </a>
+          <a href="video-demo.html?release=3">
+            <span class="art microphone" aria-hidden="true"></span>
+            <strong>Звонок с Евой</strong>
+            <span>Поговорите с аватаром. Нужен микрофон, камера не нужна.</span>
+          </a>
+          <a href="office.html#employee">
+            <span class="testIcon" aria-hidden="true">✓</span>
+            <strong>Весь отбор с тестами</strong>
+            <span>Пройдите анкету, интервью и задания по продажам.</span>
+          </a>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
 <section class="soft" id="how">
 <div class="wrap"><div class="section-top"><h2>Как работает <span>Ева</span></h2>
 <div class="switch" aria-label="Взгляд на собеседование"><button aria-pressed="true" data-mode="hr">Для бизнеса</button><button aria-pressed="false" data-mode="person">Для кандидата</button></div></div>
@@ -199,4 +220,4 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
 <script src="calculator.js"></script>
 <script src="interview.js?v=17"></script>
 <script src="report.js"></script>
-<script src="events.js?v=19"></script><script src="portal.js?v=18"></script></body></html>
+<script src="events.js?v=20"></script><script src="portal.js?v=19"></script></body></html>

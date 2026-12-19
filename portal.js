@@ -48,7 +48,6 @@ document.addEventListener('input',e=>{
  document.querySelectorAll('[data-weight="'+i+'"]').forEach(x=>{x.value=d.weights[i];x.parentNode.querySelector('output').textContent=x.value+' из 5'});
  document.querySelectorAll('[data-score]').forEach(x=>x.textContent=score([1,1,0],d.weights)+'%')
 });
-document.querySelector('.testing').onclick=()=>location.href='office.html#employee';
 function options(name,list,check=false){return list.map((t,i)=>'<label class="opt"><input type="'+(check?'checkbox':'radio')+'" name="'+name+'" value="'+i+'" '+(check?'':'required')+'>'+safe(t)+'</label>').join('')}
 function summary(kind){
  const r=d.tests[kind];if(!r)return sub('Пока нет результата');
