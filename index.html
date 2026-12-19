@@ -99,7 +99,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=6"><script>
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="homepage.css?v=7"><script>
 if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(location.hash))location.replace('office.html'+(['#entry','#employer'].includes(location.hash)?'':'#employee'))
 </script></head>
 <body>
@@ -132,27 +132,17 @@ if(['#try','#entry','#employer','#applicant','#employee','#interview'].includes(
   <div class="wrap">
     <div class="demo-intro">
       <h2 id="try-title">Пройти <span>демо отбора</span></h2>
-      <p>Примерьте роль кандидата на вакансию менеджера по продажам.</p>
-      <details class="demo-options">
-        <summary>Выбрать формат</summary>
-        <div class="demo-menu">
-          <a href="office.html#chat">
-            <span class="art speech" aria-hidden="true"></span>
-            <strong>Интервью в чате</strong>
-            <span>Заполните анкету и ответьте на вопросы Евы текстом.</span>
-          </a>
-          <a href="video-demo.html?release=3">
-            <span class="art microphone" aria-hidden="true"></span>
-            <strong>Звонок с Евой</strong>
-            <span>Поговорите с аватаром. Нужен микрофон, камера не нужна.</span>
-          </a>
-          <a href="office.html#employee">
-            <span class="testIcon" aria-hidden="true">✓</span>
-            <strong>Весь отбор с тестами</strong>
-            <span>Пройдите анкету, интервью и задания по продажам.</span>
-          </a>
-        </div>
-      </details>
+      <p>Выберите, с какой стороны хотите посмотреть отбор.</p>
+      <div class="demo-menu demo-roles">
+        <a href="office.html#employer">
+          <strong>Я работодатель →</strong>
+          <span>Создайте вакансию, назначьте тесты и подготовьте QR-наклейку.</span>
+        </a>
+        <a href="office.html#employee">
+          <strong>Я сотрудник →</strong>
+          <span>Откликнитесь на учебную вакансию и пройдите отбор.</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

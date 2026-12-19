@@ -35,16 +35,6 @@
 }
 .demo-intro h2{font-size:clamp(25px,4vw,40px);margin:0}
 .demo-intro p{margin:12px auto 16px;max-width:43ch;color:#494558}
-.demo-options{background:transparent;padding:0;margin:0}
-.demo-options summary{
-  display:inline-flex;
-  gap:12px;
-  padding:10px 18px;
-  border-radius:12px;
-  background:#dfff58;
-  font-size:15px;
-}
-.demo-options summary::after{font-size:20px}
 .demo-menu{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -63,19 +53,10 @@
 }
 .demo-menu a:hover{border-color:#9c65e5}
 .demo-menu a > span:last-child{font-size:14px;font-weight:400;line-height:1.4;color:#494558}
-.demo-menu .art,.demo-menu .testIcon{
-  position:static;
-  translate:none;
-  width:40px;
-  height:40px;
-  flex:none;
-}
-.demo-menu .testIcon{text-align:center;font-size:26px}
-@media(max-width:640px){
-  .demo-menu{grid-template-columns:1fr}
-  .demo-menu a{display:grid;grid-template-columns:40px 1fr;column-gap:12px}
-  .demo-menu .art,.demo-menu .testIcon{grid-row:span 2}
-}
+.demo-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo-roles strong{font-size:clamp(15px,2.1vw,20px)}
+.demo-roles a:first-child{background:#f8ffd8;border-color:#e4eca5}
+.demo-roles a:last-child{background:#f2eaff;border-color:#e1d3f9}
 #onboarding,#team-pulse{scroll-margin-top:90px}
 @media(max-width:800px), (max-height:700px){
   .product-intro .hero{

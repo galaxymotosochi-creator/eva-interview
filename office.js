@@ -4,7 +4,7 @@ const app=document.querySelector('#app'),key='eva.office.1';
 const initial=()=>({hr:true,company:'Атлас',type:0,jobs:[jobTemplate()],index:0,materials:['Познакомьтесь с продуктом. Мы продаём программу учёта для розницы и сферы услуг. Выясните, как клиент ведёт учёт сейчас и что хочет улучшить.','После звонка укажите в CRM задачу клиента, договорённости, дату следующего контакта и ответственного. Проверьте отсутствие дубликатов.','Скидку до 5% менеджер согласует самостоятельно. Свыше 5% требуется согласование руководителя. Перед демонстрацией используйте учебную базу.'],days:14,period:30});
 let state=initial(),persist=true;
 try{state=JSON.parse(sessionStorage.getItem(key))||state}catch{persist=false}
-let page='overview',tab=0,idx=0,editor=null,media,rec,pending=false,token=0,timer,clips={},level=0;
+let page='jobs',tab=0,idx=0,editor=null,media,rec,pending=false,token=0,timer,clips={},level=0;
 const e=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const get=()=>state.jobs[state.index], current=()=>get().app, cfg=()=>current()?.config||get();
 function notify(t){const el=document.querySelector('#toast');el.textContent=t;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',3600)}
@@ -27,8 +27,8 @@ const choices=(list,v,k)=>list.map((x,i)=>'<label class="pick"><input type="radi
 const go=(id,t,c)=>btn('go:'+id,t,c);
 const person=n=>'<div class="avatar"><i>'+e(n.split(' ').map(x=>x[0]).join('').slice(0,2))+'</i><strong>'+e(n)+'</strong></div>';
 const eva='<div class="avatar"><img class="face" alt="" src="images/eva.webp"><strong>Ева</strong></div>';
-const hireMenu=[['Подбор'],['overview','Обзор',0],['jobs','Вакансии',1],['inbox','Отклики',2],['people','Кандидаты',3],['talk','Собеседования',4],['tests','Тестирования',5],['report','Отчёт',6],['Моя команда'],['team','Сотрудники',3],['learn','Обучение',7],['pulse','Пульс команды',8],['Управление'],['company','Компания',9]];
-const empMenu=[['Поиск работы'],['job','Вакансия',1],['form','Моя анкета',3],['talk','Интервью',4],['tests','Тестирование',5],['case','Деловая игра',2],['report','Мой результат',6],['status','Мой отклик',0],['Работа в компании'],['learn','Адаптация',7],['exam','Аттестация',5],['pulse','Пульс',8]];
+const hireMenu=[['jobs','Вакансии',1],['inbox','Отклики',2],['team','Команда',3],['learn','Обучение',7],['pulse','Пульс команды',8],['company','Настройки',9]];
+const empMenu=[['job','Вакансия',1],['status','Мой отбор',0],['learn','Моё обучение',7],['pulse','Пульс команды',8]];
 const modes=['Черновик','На рассмотрении','Личная встреча','В резерве','Отказ','Приглашение в команду','В команде'];
 const panes=['Вакансия','Портрет','Анкета','Интервью','Тесты','Оценка','Предпросмотр'];
 function tasks(j){return j.quiz.filter(q=>j.enabled[q[0]])}
@@ -49,23 +49,19 @@ function stop(){
 function nav(id){stop();page=id;idx=0;tab=0;level=0;render();window.scrollTo(0,0)}
 function render(){
  const hr=state.hr,j=get(),menu=hr?hireMenu:empMenu;
- const title=page==='edit'?'Настройка вакансии':menu.find(x=>x[0]===page)?.[1]||'Кабинет';
+ const title=({edit:'Настройка вакансии',vacancy:'Карточка вакансии',sticker:'QR-наклейка',talk:'Интервью',tests:'Тестирование',report:hr?'Отклик':'Мой результат',form:'Анкета',case:'Деловая игра',exam:'Аттестация'})[page]||menu.find(x=>x[0]===page)?.[1]||'Кабинет';
  const side=menu.map(x=>x.length===1?'<small>'+x[0]+'</small>':'<button class="'+(page===x[0]?'active':'')+'" data-a="go:'+x[0]+'">'+icon(x[2])+x[1]+'</button>').join('');
  app.className='';
- app.innerHTML='<div class="shade" data-a="drawer"></div><aside><a class="logo" href="./"><img src="images/logo.svg" alt="">ева<small>Демо</small></a><button aria-label="Закрыть" class="close" data-a="drawer">'+icon(11)+'</button>'+side+'<div class="bottom"><button data-a="reset">Сбросить демо</button><a href="./">← На сайт</a></div></aside><main><header><button class="hamb" aria-label="Меню" data-a="drawer">'+icon(10)+'</button><div class="switch">'+['Работодатель','Сотрудник'].map((t,i)=>'<button data-a="mode:'+i+'" class="'+(hr===!i?'active':'')+'">'+t+'</button>').join('')+'</div><div class="who">'+person(hr?state.company:current()?.form[0]||'Анна Смирнова')+'</div></header><div class="wrap"><div class="row"><span class="crumb">'+(hr?'Компания':'Личный кабинет')+' / '+e(state.company)+'</span>'+pill('Учебная среда')+'</div><h1>'+title+'</h1>'+
- (state.jobs.length>1&&page!=='edit'?sel('Активная вакансия','index',state.jobs.map(x=>x.title),state.index):'')+
- screen(j,current())+'<p class="foot muted">Обе роли доступны в этой вкладке. Используйте вымышленные данные. '+(persist?'Прогресс сохраняется до закрытия вкладки.':'Прогресс не сохраняется при обновлении.')+' Видео доступно до обновления страницы. Внешних отправок нет.</p></div></main>';
-}
-function dashboard(j){
- const apps=state.jobs.filter(x=>x.app);
- return card('',pill(state.company)+'<h2>'+e(j.title)+'</h2>'+p(j.salary+' / '+j.city+' / '+j.hours)+act(btn('edit','Настроить отбор','white'),btn('mode:1','Пройти как сотрудник ↗','lime')),'banner')+
- '<div class="metrics">'+[['jobs','Вакансии',state.jobs.length],['inbox','Отклики',apps.length],['tests','Задания',tasks(j).length],['team','В команде',apps.filter(x=>x.app.status===6).length]].map(([k,t,n])=>'<button class="mini" data-a="go:'+k+'">'+t+' ↗<strong>'+n+'</strong></button>').join('')+'</div><div class="pair">'+
- card('Маршрут отбора',item('01   Анкета',pill(j.form.filter(Boolean).length+' полей'))+item('02   Интервью',pill(formats[j.format]))+item('03   Тесты',pill(tasks(j).length+' заданий'))+item('04   Деловая игра',pill(j.simulation?'3 ситуации':'Нет'))+act(btn('edit:6','Предпросмотр','white')))+
- card('Отклик',j.app?person(j.app.form[0])+p(stage(j.app))+go('report','Открыть карточку'):eva+p('Пройдите отбор за соискателя. После отправки анкеты здесь появится отклик. Можно переключаться на любом этапе.')+btn('mode:1','Начать отбор','lime'))+'</div>'
+ app.innerHTML='<div class="shade" data-a="drawer"></div><aside><a class="logo" href="./"><img src="images/logo.svg" alt="">ева<small>Демо</small></a><button aria-label="Закрыть" class="close" data-a="drawer">'+icon(11)+'</button>'+side+'<div class="bottom"><button data-a="reset">Сбросить демо</button><a href="./#try-eva">← Выйти из демо</a></div></aside><main><header><button class="hamb" aria-label="Меню" data-a="drawer">'+icon(10)+'</button><div class="role-label">'+(hr?'Кабинет работодателя':'Кабинет сотрудника')+'</div><div class="who">'+person(hr?state.company:current()?.form[0]||'Анна Смирнова')+'</div></header><div class="wrap"><div class="row"><span class="crumb">'+(hr?'Компания':'Личный кабинет')+' / '+e(state.company)+'</span>'+pill('Учебная среда')+'</div><h1>'+title+'</h1>'+
+ (hr&&state.jobs.length>1&&['learn','sticker'].includes(page)?sel('Вакансия','index',state.jobs.map(x=>x.title),state.index):'')+
+ screen(j,current())+'<p class="foot muted">Используйте вымышленные данные. '+(persist?'Прогресс сохраняется до закрытия вкладки.':'Прогресс не сохраняется при обновлении.')+' Видео доступно до обновления страницы. Внешних отправок нет.</p></div></main>';
+ if(page==='sticker')renderSticker(j);
 }
 function jobInfo(j,preview=false){
- return card('',pill(state.company)+'<h2>'+e(j.title)+'</h2>'+p(j.salary)+'<strong>'+e([j.city,j.address,j.hours].filter(Boolean).join(' / '))+'</strong>'+act(preview?btn('applyConfig','Сохранить настройки','lime'):go(route(),current()?'Продолжить отбор':'Откликнуться ↗','lime')),'banner')+
- '<div class="pair">'+card('О работе',['Обязанности','Требования','Условия','Опыт работы'].map((n,i)=>'<strong>'+n+'</strong>'+p([j.tasks,j.needs,j.terms,j.experience][i])).join(''))+card('Как проходит отбор',item('Анкета',pill(j.form.filter(Boolean).length+' полей'))+item(formats[j.format],pill(j.format===4?'Пропущено':j.interview.length+' вопросов'))+item('Тестирование',pill(tasks(j).length+' заданий'))+item('Симуляция',pill(j.simulation?'3 ситуации':'Нет'))+hint('Образец для продаж. Проверяются ответы на задания. Интервью изучает руководитель.'))+'</div>'
+ if(j.publicToken)return card('',pill('Объявление')+'<h2>'+e(j.title)+'</h2>'+p([j.city,j.salary,j.hours].filter(Boolean).join(' / '))+p(j.caption),'banner')+
+   card('Учебный отбор',p('Можно пройти демо с вымышленными данными. Оно не отправит отклик работодателю.')+go(route(),j.app?'Продолжить демо':'Начать демо','lime'));
+ return card('',pill(state.company)+'<h2>'+e(j.title)+'</h2>'+p(j.salary)+(j.caption?p(j.caption):'')+'<strong>'+e([j.city,j.address,j.hours].filter(Boolean).join(' / '))+'</strong>'+act(preview?btn('applyConfig','Сохранить настройки','lime'):go(route(),current()?'Продолжить отбор':'Откликнуться ↗','lime'),preview?'':'<a class="btn white" href="video-demo.html" target="_blank" rel="noopener">Попробовать звонок с Евой ↗</a>'),'banner')+
+ '<div class="pair">'+card('О работе',['Обязанности','Требования','Условия','Опыт работы'].map((n,i)=>'<strong>'+n+'</strong>'+p([j.tasks,j.needs,j.terms,j.experience][i])).join(''))+card('Как проходит отбор',item('Анкета',pill(j.form.filter(Boolean).length+' полей'))+item(formats[j.format],pill(j.format===4?'Пропущено':j.interview.length+' вопросов'))+item('Тестирование',pill(tasks(j).length+' заданий'))+item('Симуляция',pill(j.simulation?'3 ситуации':'Нет'))+hint('Учебный отбор. Проверяются ответы на задания.'))+'</div>'
 }
 function editView(j){
  let body='';
@@ -73,7 +69,7 @@ function editView(j){
  if(tab===1)body=portraitView(j);
  if(tab===2)body=hint('Имя обязательно. Для связи оставьте хотя бы один обязательный контакт.')+fields.map((t,i)=>i?sel(t,'ed.form.'+i,['Не спрашивать','По желанию','Обязательно'],j.form[i]):item(t,pill('Обязательно'))).join('')+field('Текст своего вопроса','ed.own',j.own);
  if(tab===3)body=(j.follow?field('Для встречи с руководителем','ed.follow',j.follow,true):'')+sel('Формат','ed.format',formats,j.format)+hint('Для комбинированного сценария вопросы делятся между чатом и видео. В демо ответы оценивает руководитель.')+j.interview.map((q,i)=>'<div class="item">'+field('Вопрос '+(i+1),'ed.interview.'+i,q,true)+btn('delQ:'+i,'Удалить','white')+'</div>').join('')+act(btn('addQ','+ Свой вопрос'));
- if(tab===4)body=(j.gamePlan?'<details><summary>Редактировать деловую игру</summary>'+j.gamePlan.map(([q,o,c,h],i)=>field('Ситуация '+(i+1),'ed.gamePlan.'+i+'.0',q,true)+o.map((v,k)=>field('Ответ '+(k+1),'ed.gamePlan.'+i+'.1.'+k,v)).join('')+sel('Правильный ответ','ed.gamePlan.'+i+'.2',o,c)+field('Разбор','ed.gamePlan.'+i+'.3',h,true)).join('')+'</details>':'')+check('Добавить деловую игру','ed.simulation',j.simulation)+check('Разрешить повторное тестирование','ed.repeat',j.repeat)+hint('Снимите отметку у раздела, чтобы исключить его из отбора. Можно изменить задания и ключи ответов.')+skills.map((n,k)=>'<div class="item">'+check(n,'ed.enabled.'+k,j.enabled[k])+'<details><summary>Задания и ответы ('+j.quiz.filter(x=>x[0]===k).length+')</summary>'+j.quiz.map(([g,q,o,c,h],i)=>g===k?'<div class="item">'+field('Задание','ed.quiz.'+i+'.1',q,true)+(typeof o==='string'?field('Правильный ответ, '+o,'ed.quiz.'+i+'.3',c):o.map((v,l)=>field('Вариант '+(l+1),'ed.quiz.'+i+'.2.'+l,v)).join('')+sel('Правильный вариант','ed.quiz.'+i+'.3',o,c))+field('Пояснение','ed.quiz.'+i+'.4',h)+btn('delTask:'+i,'Удалить','white')+'</div>':'').join('')+act(btn('addTask:'+k,'+ Задание'))+'</details></div>').join('');
+ if(tab===4)body=act(btn('assignSales','Прикрепить тест по продажам','lime'),btn('removeTests','Убрать тесты','white'))+hint('Отметьте темы, которые нужно прикрепить к этой вакансии, затем сохраните настройки. С открытыми откликами создаётся новая версия вакансии.')+(j.gamePlan?'<details><summary>Редактировать деловую игру</summary>'+j.gamePlan.map(([q,o,c,h],i)=>field('Ситуация '+(i+1),'ed.gamePlan.'+i+'.0',q,true)+o.map((v,k)=>field('Ответ '+(k+1),'ed.gamePlan.'+i+'.1.'+k,v)).join('')+sel('Правильный ответ','ed.gamePlan.'+i+'.2',o,c)+field('Разбор','ed.gamePlan.'+i+'.3',h,true)).join('')+'</details>':'')+check('Добавить деловую игру','ed.simulation',j.simulation)+check('Разрешить повторное тестирование','ed.repeat',j.repeat)+hint('Снимите отметку у раздела, чтобы исключить его из отбора. Можно изменить задания и ключи ответов.')+skills.map((n,k)=>'<div class="item">'+check(n,'ed.enabled.'+k,j.enabled[k])+'<details><summary>Задания и ответы ('+j.quiz.filter(x=>x[0]===k).length+')</summary>'+j.quiz.map(([g,q,o,c,h],i)=>g===k?'<div class="item">'+field('Задание','ed.quiz.'+i+'.1',q,true)+(typeof o==='string'?field('Правильный ответ, '+o,'ed.quiz.'+i+'.3',c):o.map((v,l)=>field('Вариант '+(l+1),'ed.quiz.'+i+'.2.'+l,v)).join('')+sel('Правильный вариант','ed.quiz.'+i+'.3',o,c))+field('Пояснение','ed.quiz.'+i+'.4',h)+btn('delTask:'+i,'Удалить','white')+'</div>':'').join('')+act(btn('addTask:'+k,'+ Задание'))+'</details></div>').join('');
  if(tab===5)body=hint('Оценка каждого навыка равна доле верных ответов. Веса включённых навыков нормируются автоматически. Порог помогает разобрать результат без автоотказа.')+[...skills,'Порог в процентах'].map((n,i)=>'<label>'+row(n,'<output>'+(i===5?j.cut:j.weights[i])+'</output>')+'<input type="range" min="'+(i===5?0:1)+'" max="100" data-k="ed.'+(i===5?'cut':'weights.'+i)+'" value="'+(i===5?j.cut:j.weights[i])+'"></label>').join('');
  return '<div class="tabs">'+panes.map((t,i)=>'<button class="tab '+(i===tab?'active':'')+'" data-a="tab:'+i+'">'+t+'</button>').join('')+'</div>'+(tab===6?jobInfo(j,true):card(tab===1?'Портрет идеального сотрудника':panes[tab],body))+
  act(btn('cancel','Отмена','white'),tab?btn('tab:'+(tab-1),'Назад','white'):'',tab<6?btn('tab:'+(tab+1),'Далее →'):'',btn('applyConfig','Сохранить','lime'))+hint('Новая версия действует для новых откликов. При наличии отклика сохранится отдельная копия вакансии. Черновик настроек действует до переключения раздела.')
@@ -131,7 +127,7 @@ function feedback(r){
 }
 function reportView(j,a){
  const ready=route(a)==='report';
- return card('',pill(stage(a))+'<h2>'+e(a.form[0])+'</h2>'+p(j.title)+act(btn('print','Печать / PDF','white'),state.hr?btn('mode:1','Вид сотрудника','white'):ready?btn('mode:0','Как видит работодатель','white'):go(route(a),'Продолжить','lime')),'banner')+
+ return card('',pill(stage(a))+'<h2>'+e(a.form[0])+'</h2>'+p(j.title)+act(btn('print','Печать / PDF','white'),state.hr?go('inbox','К откликам','white'):ready?go('status','Мой отбор','white'):go(route(a),'Продолжить','lime')),'banner')+
  (state.hr?card('Решение работодателя','<p style="white-space:pre-line">'+e(j.portrait)+'</p>'+(j.follow?p(j.follow):'')+(j.teach?hint('Обучение после найма — '+j.teach):'')+sel('Этап отбора','status',modes.slice(1),a.status-1)+field('Заметки для встречи','notes',a.notes,true)+field('Дата и время встречи','date',a.date)+act(btn('decision','Сохранить решение','lime'))+hint('Статус виден сотруднику. Заметки скрыты в его интерфейсе. Отправки писем нет.')):'')+
  card('Анкета',j.form.map((v,i)=>v?item(i===8?j.own:fields[i],e(a.form[i]||'—')):'').join(''))+
  card('Интервью',transcript(j,a)||hint('Ответов пока нет'))+
@@ -142,11 +138,12 @@ const periods=['Раз в неделю','Раз в две недели','Раз 
 const certs=[['Клиент просит 9% скидки.',['Согласовать с руководителем','Сразу предоставить'],0],['После звонка в CRM нужно сохранить',['Только сумму','Задачу, дату и ответственного'],1],['Для презентации используем',['Данные другого магазина','Учебную базу'],1]];
 function teamPage(j,a){
  if(state.hr){
- if(page==='learn')return card('База знаний и адаптация',hint('Изменения попадут в уроки сотрудников. Проверьте соответствие тестов обновлённым правилам.')+state.materials.map((v,i)=>field('День '+[1,3,7][i],'material.'+i,v,true)).join('')+sel('Периодичность аттестации','period',periods,state.periodIndex??2)+act(btn('saveTeam','Сохранить','lime')));
+ if(page==='learn')return trainingSettings();
  if(page==='pulse')return card('Настройка опросов',sel('Как часто спрашивать о нагрузке','cadence',periods,state.cadence??1)+hint('Расписание демонстрационное. Личные ответы не записываются.')+btn('saveTeam','Сохранить','lime'))+card('Пример сводки за месяц',pill('Вымышленные данные')+p('12 ответов')+['Поддержка коллег','Ясность задач','Комфортная нагрузка'].map((t,i)=>item(t,[92,75,58][i]+'%')+bars([92,75,58][i])).join(''));
- return card('Адаптация сотрудников',state.jobs.map((x,i)=>x.app?.status===6?item(x.app.form[0],x.app.lessons.filter(Boolean).length+' из 3 уроков / аттестация '+(x.app.score??'—')+act(btn('train:'+i,'Назначить аттестацию'))):'').join('')||p('Выберите «В команде» в карточке кандидата после подтверждения найма.'))
+ return card('Адаптация сотрудников',state.jobs.map((x,i)=>x.app?.status===6?item(x.app.form[0],x.app.lessons.filter(Boolean).length+' из 3 уроков / аттестация '+(x.app.score??'—')+check('Назначить план первой недели','trainingPerson.'+i,x.app.training??x.training!==false)+act(btn('train:'+i,'Назначить аттестацию'))):'').join('')||p('Выберите «В команде» в карточке кандидата после подтверждения найма.'))
  }
  if(a?.status!==6)return card('После трудоустройства',p('Здесь откроются материалы, аттестация и добровольный опрос после подтверждения приглашения.')+go('status','Мой отклик'));
+ if(page==='learn'&&!(a.training??j.training!==false))return card('Обучение пока не назначено',go('status','Мой отбор'));
  if(page==='learn')return card('План первой недели',bars(a.lessons.filter(Boolean).length/3*100)+state.materials.map((x,i)=>'<div class="item"><h3>День '+[1,3,7][i]+'</h3>'+p(x)+check('Урок пройден','lesson.'+i,a.lessons[i])+'</div>').join('')+act(go('exam','К аттестации','lime')));
  if(page==='exam')return card('Аттестация по стандартам',pill(periods[state.periodIndex??2])+certs.map(([q,o],i)=>'<div class="item"><strong>'+q+'</strong>'+choices(o,a.exam[i],'exam.'+i)+'</div>').join('')+act(btn('cert','Проверить','lime'))+(a.score?p('Верно '+a.score):''));
  return card('Как прошла неделя?',pill(periods[state.cadence??1])+hint('Опрос добровольный. Ответы не сохраняются и не влияют на аттестацию.')+choices(['Всё хорошо','Бывало сложно','Очень тяжело'],null,'mood')+'<div id="follow"></div>'+act(btn('finishPulse','Завершить'),go('learn','Пропустить','white')))
@@ -155,20 +152,22 @@ function screen(j,a){
  if(['team','learn','exam','pulse'].includes(page))return teamPage(j,a);
  if(state.hr){
  switch(page){
- case 'overview':return dashboard(j);
+ case 'vacancy':return act(go('jobs','← Все вакансии','white'))+vacancyWorkspace(j);
+ case 'sticker':return act(go('vacancy','← К вакансии','white'))+stickerSettings(j);
  case 'edit':return editView(editor);
- case 'jobs':return card('Мои вакансии',btn('new','+ Создать вакансию','lime')+hint('Создание на основе шаблона продаж. Публичная публикация отключена.')+state.jobs.map((x,i)=>'<div class="item">'+row('<h3>'+e(x.title)+'</h3>',pill(stage(x.app)))+p(x.salary+' / '+x.city)+act(btn('open:'+i,'Настройки'),btn('copy:'+i,'Дублировать','white'),btn('try:'+i,'Пройти отбор','lime'))+'</div>').join(''));
- case 'inbox':case 'people':return card('Все вакансии',state.jobs.map((x,i)=>!x.app?'':'<div class="item">'+row(person(x.app.form[0]),pill(stage(x.app)))+p(x.title)+hint('Анкета получена '+x.app.created)+btn('review:'+i,'Открыть отклик ↗')+'</div>').join('')||p('Пока нет откликов. Отправьте анкету в режиме сотрудника.'))+btn('mode:1','Перейти к сотруднику','lime');
+ case 'jobs':return act(btn('new','+ Создать вакансию','lime'))+
+   state.jobs.filter(job=>!job.publicToken).map(x=>{const i=state.jobs.indexOf(x);return card('',row('<h2>'+e(x.title)+'</h2>',pill(stage(x.app)))+p([x.salary,x.city,x.hours].filter(Boolean).join(' / '))+act(btn('vacancy:'+i,'Открыть вакансию'),btn('copy:'+i,'Дублировать','white')))}).join('');
+ case 'inbox':return card('Отклики на вакансии',state.jobs.map((x,i)=>!x.app?'':'<div class="item">'+row(person(x.app.form[0]),pill(stage(x.app)))+p(x.title)+btn('review:'+i,'Открыть отклик ↗')+'</div>').join('')||p('В этой вкладке пока нет откликов.'));
  case 'tests':return card('Банк заданий',skills.map((n,k)=>item(n,pill(j.enabled[k]?j.quiz.filter(x=>x[0]===k).length+' заданий':'Выключено'))).join('')+act(btn('edit:4','Изменить тесты','lime'),btn('edit:5','Веса и порог')))+(a?.result?card('Результат',result(a.result,j)):'');
  case 'talk':return card('Видеозвонок с Евой',p('Попробуйте короткое интервью с говорящим аватаром.')+'<a class="btn lime" href="./video-demo.html" target="_blank" rel="noopener">Открыть тестовый звонок ↗</a>')+card('Сценарий',pill(formats[j.format])+j.interview.map((x,i)=>item((i+1)+'. '+x)).join('')+act(btn('edit:3','Настроить','lime')))+(a?card('Ответы',transcript(j,a)):'');
  case 'company':return card('Профиль работодателя',sel('Тип работодателя','type',['Компания','ИП','Физическое лицо'],state.type)+field('Название или имя','company',state.company)+act(btn('saveTeam','Сохранить','lime'))+hint('Учебный профиль без регистрации и внешней публикации.'));
- case 'report':return a?reportView(j,a):card('Нет отклика',btn('mode:1','Заполнить анкету сотрудника'))
+ case 'report':return a?reportView(j,a):card('Нет отклика',go('inbox','К откликам'))
  }
  }
  if(page==='job')return jobInfo(j);
  if(page==='form')return formView(j,a);
  if(!a)return card('Начните с анкеты',p(j.title)+next(a));
- if(page==='status')return card(j.title,pill(stage(a))+p(modes[a.status])+(a.status===2?p(a.date):'')+(a.status===5?btn('join','Принять приглашение','lime'):a.status===6?go('learn','Начать обучение'):next(a)));
+ if(page==='status')return card(j.title,pill(stage(a))+p(modes[a.status])+(a.status===2?p(a.date):'')+(a.status===5?btn('join','Принять приглашение','lime'):a.status===6?go('learn','Начать обучение'):route(a)==='report'?go('report','Мой результат','lime'):next(a)));
  if(page==='report')return reportView(j,a);
  if(page==='talk')return interviewView(j,a);
  if(page==='tests'&&route()==='talk'||page==='case'&&['talk','tests'].includes(route()))return card('Сначала завершите предыдущий этап',next(a));
@@ -181,7 +180,7 @@ app.addEventListener('input',ev=>{
  const el=ev.target;if(!el.dataset.k)return;
  const [k,i,l,m]=el.dataset.k.split('.'),v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'||el.type==='range'||el.type==='radio'?+el.value:el.value;
  const j=get(),a=current();
- if(k==='index'){state.index=v;save();resetDecision();return nav(state.hr?'overview':'job')}
+ if(k==='index'){state.index=v;save();resetDecision();return nav(page)}
  if(k==='ed'){
  let ref=editor;const path=[i,l,m,...el.dataset.k.split('.').slice(4)].filter(x=>x!==undefined);
  while(path.length>1)ref=ref[path.shift()];
@@ -198,6 +197,9 @@ app.addEventListener('input',ev=>{
  if(k==='notes'||k==='date'||k==='status')decision[k]=k==='status'?v+1:v;
  if(k==='company'||k==='type'||k==='cadence')state[k]=v;
  if(k==='period')state.periodIndex=v;
+ if(k==='training')state.jobs[i].training=v;
+ if(k==='trainingPerson')state.jobs[i].app.training=v;
+ if(k==='stickerText'){j.stickerText=v;renderSticker(j)}
  if(k==='material'){state.materials[i]=v;state.jobs.forEach(x=>{if(x.app)x.app.lessons[i]=false})}
  if(k==='mood'){document.querySelector('#follow').innerHTML=p(v?'Что стоит улучшить?':'Что помогло?')+choices(['Нагрузка','Поддержка','График','Обучение'],null,'reason');return}
  if(k!=='reason')save()
@@ -214,7 +216,7 @@ function config(){
  if(!j.newJob)j.title+=' (новая версия)';
  delete j.newJob;state.index=state.jobs.push(j)-1
  }else state.jobs[state.index]=j;
- editor=null;resetDecision();save();nav('overview');notify('Вакансия сохранена')
+ editor=null;resetDecision();save();nav('vacancy');notify('Вакансия сохранена')
 }
 function send(){
  const j=get(),f=j.draft||current()?.form||[];
@@ -262,21 +264,33 @@ app.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-a]');if(!el)return;
  const [op,n]=el.dataset.a.split(':'),i=+n;
  const j=get(),a=current();
- if(page==='edit'&&['go','mode','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
+ if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
  if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|dictate|buildProfile|useProfile)$/.test(op))return profileAction(op,i);
  if(op==='drawer')return app.classList.toggle('open');
  if(op==='go'){resetDecision();return nav(n)}
- if(op==='mode'){history.replaceState(null,'',i?'#employee':'#employer');state.hr=!i;save();resetDecision();return nav(state.hr?(a?'report':'overview'):'job')}
- if(op==='reset'){if(confirm('Удалить учебные данные этой вкладки?')){stop();sessionStorage.removeItem(key);location.replace('office.html?reset='+Date.now())}return}
- if(op==='open'||op==='try'||op==='review'){state.index=i;state.hr=op!=='try';save();resetDecision();if(op==='open')return begin(get());return nav(op==='review'?'report':'job')}
+ if(op==='reset'){if(confirm('Удалить учебные данные этой вкладки?')){stop();sessionStorage.removeItem(key);location.reload()}return}
+ if(op==='vacancy'||op==='review'){state.index=i;save();resetDecision();return nav(op==='review'?'report':'vacancy')}
+ if(op==='copyVacancy'){
+   try{navigator.clipboard.writeText(stickerLink(j)).then(()=>notify('Ссылка скопирована')).catch(()=>notify('Браузер заблокировал копирование'))}
+   catch(error){notify(error.message)}
+   return
+ }
+ if(op==='printSticker'){
+   if(!renderSticker(j))return;
+   document.body.classList.add('printing-sticker');
+   try{window.print()}finally{document.body.classList.remove('printing-sticker')}
+   return
+ }
  if(op==='edit')return begin(j,i||0);
- if(op==='new')return begin({...jobTemplate(),newJob:true,title:''});
+ if(op==='new')return begin({...jobTemplate(),newJob:true,training:false,title:''});
  if(op==='copy')return begin({...state.jobs[i],newJob:true,title:state.jobs[i].title+' (копия)'});
  if(op==='cancel')return nav('jobs');
  if(op==='applyConfig')return config();
  if(op==='tab'){tab=i;window.scrollTo(0,0)}
  if(op==='addQ')editor.interview.push('');
  if(op==='delQ')editor.interview.splice(i,1);
+ if(op==='assignSales'){if(!editor.quiz.length)editor.quiz=structuredClone(questions);editor.enabled.fill(true)}
+ if(op==='removeTests')editor.enabled.fill(false);
  if(op==='delTask')editor.quiz.splice(i,1);
  if(op==='addTask')editor.quiz.push([i,'',['','',''],0,'']);
  if(op==='fill')j.draft=[...sample];
@@ -319,4 +333,7 @@ app.addEventListener('click',ev=>{
  if(['answer','idx','tab','move'].includes(op))window.scrollTo(0,0)
 });
 window.addEventListener('pagehide',stop);
-state.hr=!['#employee','#video','#chat'].includes(location.hash);resetDecision();nav(state.hr?'overview':'job');
+const publicVacancy=syncPublicVacancy();
+state.hr=!publicVacancy&&!['#employee','#video','#chat'].includes(location.hash);
+if(state.hr&&get().publicToken)state.index=0;
+resetDecision();nav(state.hr?'jobs':'job');
