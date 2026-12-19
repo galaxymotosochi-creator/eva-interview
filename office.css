@@ -62,3 +62,8 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 [data-l], [data-learning-files]{min-width:0;max-width:100%}
 [data-learning-files]{font-size:14px}
 [data-learning-files]::file-selector-button{border:0;border-radius:10px;background:#eee7fc;color:#202735;font:inherit;padding:8px 10px;margin-right:8px}
+.learning-steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.learning-steps span{padding:7px 12px;border-radius:20px;background:#fff;color:#5a536b;font-size:13px;font-weight:700}
+.learning-steps [aria-current=step]{background:#e8dbff;color:#39225f}
+.learning-assist{padding:14px 16px;border:1px solid #e6daf7;border-radius:16px;background:#f8f2ff}
+.learning-assist p{margin:4px 0 10px}

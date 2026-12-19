@@ -2,6 +2,7 @@
 
 const learningSchedule = ['В своём темпе','По дням от старта','По конкретным датам'];
 let learningView = 'programs', selectedCourse = '', learningPerson = '', teamAdding = false;
+let learningStep=0, learningReceipt='';
 let personDraft = {name:'',position:''}, assignmentDraft = {course:'',target:'position',position:'',person:'',start:'',deadline:''};
 const learningId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const blankLesson = () => ({id:learningId(),title:'',text:'',link:'',day:1,date:'',files:[]});
@@ -56,17 +57,23 @@ function learningField(title,key,value='',type='text'){
    '<input type="'+type+'" '+(type==='number'?'min="1" max="365"':type==='text'?'maxlength="220"':'')+' data-l="'+key+'" value="'+e(value)+'">')+'</label>';
 }
 
-function assignmentSettings(){
+function assignmentSettings(course=null){
  const data=learningData(),d=assignmentDraft,people=learningPeople();
  const positions=[...new Set([...state.jobs.filter(j=>!j.publicToken).map(j=>j.title),...people.map(p=>p.position)].filter(Boolean))];
- return card('Назначить программу',learningSelect('Программа','assign.course',[['','Выберите программу'],...data.courses.map(c=>[c.id,c.title||'Без названия'])],d.course)+
+ const program=course?p(course.title):learningSelect('Программа','assign.course',[
+   ['','Выберите программу'],...data.courses.filter(c=>!c.draft).map(c=>[c.id,c.title||'Без названия'])
+ ],d.course);
+ const form=card(course?'3. Назначение':'Назначить программу',program+
    learningSelect('Кому','assign.target',[['position','По должности'],['person','Конкретному сотруднику']],d.target)+
    (d.target==='position'
      ?'<label>Должность<input data-l="assign.position" maxlength="160" list="learning-positions" value="'+e(d.position)+'"><datalist id="learning-positions">'+positions.map(x=>'<option value="'+e(x)+'"></option>').join('')+'</datalist></label>'+hint('Программу увидят сотрудники с этой должностью, в том числе принятые через кабинет Евы.')
      :learningSelect('Сотрудник','assign.person',[['','Выберите сотрудника'],...people.map(x=>[x.id,x.name+' / '+x.position])],d.person)+
        (people.length?'':hint('Сначала добавьте сотрудника в разделе «Команда».')))+
    '<div class="fields">'+learningField('Начало','assign.start',d.start,'date')+learningField('Срок завершения','assign.deadline',d.deadline,'date')+'</div>'+
-   act(btn('learningAssignSave','Назначить программу','lime')))+
+   act(btn('learningAssignSave','Назначить программу','lime'),
+     course?btn('learningTab:0','Сохранить без назначения','white'):''));
+ if(course)return form;
+ return form+
    card('Назначено',data.assignments.map((a,i)=>'<div class="item"><strong>'+e(courseNamed(a.course)?.title||'Программа')+'</strong>'+
      p(a.target==='position'?'Должность — '+a.position:'Сотрудник — '+(people.find(p=>p.id===a.person)?.name||'Сотрудник'))+
      hint([a.start?'Начало '+learningDateText(a.start):'',a.deadline?'Срок '+learningDateText(a.deadline):''].filter(Boolean).join(' / '))+
@@ -77,6 +84,8 @@ function employerLearning(){
  const data=learningData();
  const course=courseNamed(selectedCourse);
  const tabs='<div class="tabs">'+['Программы','Назначения','Прогресс'].map((name,i)=>btn('learningTab:'+i,name,learningView===['programs','assign','progress'][i]?'lime':'white')).join('')+'</div>';
+ if(learningReceipt)return card('Программа назначена',p(learningReceipt)+act(btn('learningTab:2','Открыть прогресс','lime'),btn('learningTab:0','К программам','white')));
+ if(course)return courseEditor(course);
  if(learningView==='assign')return tabs+assignmentSettings();
  if(learningView==='progress'){
    const rows=learningPeople().flatMap(person=>learningAssigned(person).map(a=>{
@@ -88,26 +97,34 @@ function employerLearning(){
    }));
    return tabs+card('Прогресс сотрудников',rows.join('')||p('Здесь появится прогресс назначенных программ.'));
  }
- if(course)return tabs+courseEditor(course);
  return tabs+act(btn('learningNew','+ Создать программу','lime'))+
-   data.courses.map((c,i)=>card(c.title||'Новая программа',p(learningSchedule[c.schedule]+' · Уроков: '+c.lessons.length)+
-     act(btn('learningEdit:'+i,'Открыть программу','white'),btn('learningAssign:'+i,'Назначить','lime')))).join('');
+   data.courses.map((c,i)=>card(c.title||'Новая программа',p((c.draft?'Черновик · ':'')+learningSchedule[c.schedule]+' · Уроков: '+c.lessons.length)+
+     act(btn('learningEdit:'+i,c.draft?'Продолжить настройку':'Открыть программу',c.draft?'lime':'white'),c.draft?'':btn('learningAssign:'+i,'Назначить','lime')))).join('');
 }
 
 function courseEditor(course){
- return act(btn('learningTab:0','← Все программы','white'))+
-   card('Настройки программы',learningField('Название','course.title',course.title)+
-     learningSelect('График','course.schedule',learningSchedule.map((x,i)=>[i,x]),course.schedule)+
-     hint(course.schedule===1?'День 1 — день начала назначения.':course.schedule===2?'Укажите дату открытия у каждого урока.':'Все уроки открываются в день начала назначения.'))+
+ const trail='<div class="learning-steps" aria-label="Шаги настройки">'+['Цель и график','Уроки и материалы','Назначение'].map((name,i)=>
+   '<span'+(i===learningStep?' aria-current="step"':'')+'>'+(i+1)+'. '+name+'</span>').join('')+'</div>';
+ const back=act(btn('learningTab:0','← Все программы','white'));
+ if(learningStep===0)return back+trail+card('1. Цель и график',
+   learningField('Название программы','course.title',course.title)+
+   learningField('Что сотрудник должен уметь после обучения','course.goal',course.goal??'','textarea')+
+   learningSelect('График','course.schedule',learningSchedule.map((x,i)=>[i,x]),course.schedule)+
+   hint(course.schedule===1?'День 1 — день начала назначения.':course.schedule===2?'На следующем шаге укажите даты открытия уроков.':'Все уроки открываются в день начала назначения.')+
+   act(btn('learningStep:1','Далее — уроки','lime')));
+ if(learningStep===2)return back+trail+assignmentSettings(course)+act(btn('learningStep:1','← К урокам','white'));
+ return back+trail+card('2. Уроки и материалы',p(course.title)+
+   '<div class="learning-assist"><strong>Помощь Евы</strong>'+hint('Заполню пустой урок черновиком по названию и цели программы. Готовые уроки останутся в списке.')+
+   btn('learningDraft','Подготовить черновик урока','white')+'</div>')+
    course.lessons.map((lesson,i)=>card(lesson.title||'Новый урок',
      learningField('Название урока','lesson.title.'+i,lesson.title)+
      (course.schedule===1?learningField('На какой день открыть','lesson.day.'+i,lesson.day,'number'):course.schedule===2?learningField('Дата открытия','lesson.date.'+i,lesson.date,'date'):'')+
-     learningField('Инструкция','lesson.text.'+i,lesson.text,'textarea')+
+     learningField('Инструкция','lesson.text.'+i,lesson.text,'textarea')+btn('learningPolish:'+i,'Структурировать инструкцию','white')+
      learningField('Ссылка на видео или материал (HTTPS)','lesson.link.'+i,lesson.link,'url')+
      '<label>Добавить файлы<input type="file" data-learning-files="'+i+'" multiple accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.mp4,.zip"></label>'+
      (lesson.files.length?'<ul>'+lesson.files.map((file,k)=>'<li>'+e(file.name)+' '+btn('learningFile:'+i+'-'+k,'Скачать','white')+' '+btn('learningDetach:'+i+'-'+k,'Убрать','white')+'</li>').join('')+'</ul>':'')+
      act(i?btn('learningUp:'+i,'Поднять урок','white'):'',btn('learningDeleteLesson:'+i,'Удалить урок','white')))).join('')+
-   act(btn('learningNewLesson','+ Добавить урок','white'),btn('learningSave','Сохранить программу','lime'),btn('learningAssign:'+learningData().courses.indexOf(course),'Назначить','white'))+
+   act(btn('learningNewLesson','+ Добавить урок','white'),btn('learningStep:0','← Назад','white'),btn('learningStep:2','Далее — назначение','lime'))+
    hint('Файлы хранятся в этом браузере. Для доступа сотрудников с другого устройства понадобится сервер.');
 }
 
@@ -210,12 +227,39 @@ function learningAction(op,arg){
    const marks=progress[c.id]??={};
    marks[l.id]=!marks[l.id];save();render();return;
  }
- if(op==='learningTab'){learningView=['programs','assign','progress'][i];selectedCourse=''}
+ if(op==='learningTab'){learningReceipt='';learningView=['programs','assign','progress'][i];selectedCourse=''}
  if(op==='learningNew'){
-   const newer={id:learningId(),title:'',schedule:0,lessons:[blankLesson()]};
-   data.courses.push(newer);selectedCourse=newer.id;
+   const newer={id:learningId(),title:'',goal:'',draft:true,schedule:0,lessons:[blankLesson()]};
+   data.courses.push(newer);selectedCourse=newer.id;learningStep=0;
  }
- if(op==='learningEdit')selectedCourse=data.courses[i]?.id||'';
+ if(op==='learningEdit'){selectedCourse=data.courses[i]?.id||'';learningStep=0}
+ if(op==='learningStep'&&course){
+   if(i===1&&!course.title.trim())return notify('Сначала введите название программы');
+   if(i===2){
+     const error=validCourse(course);if(error)return notify(error);
+     course.draft=false;
+     assignmentDraft={course:course.id,target:'position',position:'',person:'',start:'',deadline:''};
+   }
+   learningStep=i;
+ }
+ if(op==='learningDraft'&&course){
+   const lesson=course.lessons.find(l=>![l.title,l.text,l.link].some(v=>v.trim())&&!l.files.length)||blankLesson();
+   if(!course.lessons.includes(lesson))course.lessons.push(lesson);
+   lesson.title='Практика по теме «'+course.title.trim()+'»';
+   const goal=course.goal?.trim()||'Применить изученное в рабочей ситуации.';
+   lesson.text='Цель урока\n'+goal+'\n\n1. Изучите материалы урока.\n2. Выполните рабочее задание по теме программы.\n3. Запишите, что получилось и что осталось непонятным.';
+   notify('Черновик добавлен. Уточните задание и приложите материалы.');
+ }
+ if(op==='learningPolish'&&course?.lessons[i]){
+   const lesson=course.lessons[i];
+   const content=lesson.text.trim();
+   if(!content)return notify('Добавьте текст инструкции');
+   if(/(^|\n)\s*(\d+[.)]|[•–-])\s/.test(content))return notify('В инструкции уже есть список шагов');
+   const parts=content.split(/\n+/).flatMap(line=>[...new Intl.Segmenter('ru',{granularity:'sentence'}).segment(line)].map(x=>x.segment.trim())).filter(Boolean);
+   if(parts.length<2)return notify('Добавьте ещё один шаг, чтобы собрать инструкцию в список');
+   lesson.text=parts.map((step,n)=>(n+1)+'. '+step).join('\n');
+   notify('Инструкция разбита на шаги');
+ }
  if(op==='learningNewLesson'&&course)course.lessons.push(blankLesson());
  if(op==='learningDeleteLesson'&&course&&confirm('Удалить урок из программы?'))course.lessons.splice(i,1);
  if(op==='learningUp'&&course&&i>0)[course.lessons[i-1],course.lessons[i]]=[course.lessons[i],course.lessons[i-1]];
@@ -223,10 +267,6 @@ function learningAction(op,arg){
    const [l,f]=arg.split('-').map(Number);
    if(op==='learningFile')return downloadLearningFile(course?.lessons[l]?.files[f]);
    course?.lessons[l]?.files.splice(f,1);
- }
- if(op==='learningSave'&&course){
-   const error=validCourse(course);if(error)return notify(error);
-   notify('Программа сохранена');selectedCourse='';
  }
  if(op==='learningAssign'||op==='learningAssignPerson'||op==='learningAssignJob'){
    assignmentDraft={course:op==='learningAssign'?data.courses[i]?.id||'':'',target:op==='learningAssignPerson'?'person':'position',
@@ -243,7 +283,9 @@ function learningAction(op,arg){
    const same=a=>a.course===d.course&&a.target===d.target&&(a.target==='person'?a.person===d.person:normalizePosition(a.position)===normalizePosition(d.position));
    const previous=data.assignments.findIndex(same);
    if(previous>=0)data.assignments[previous]=entry;else data.assignments.push(entry);
-   notify(previous>=0?'Назначение обновлено':'Программа назначена');
+   learningReceipt=c.title+' · '+(d.target==='person'?learningPeople().find(p=>p.id===d.person)?.name:d.position.trim());
+   selectedCourse='';
+
  }
  if(op==='learningUnassign'&&confirm('Снять это назначение?'))data.assignments.splice(i,1);
  if(op==='learningPersonAdd'){teamAdding=!teamAdding;personDraft={name:'',position:''}}
