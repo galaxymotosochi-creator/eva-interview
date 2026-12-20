@@ -263,7 +263,7 @@ app.addEventListener('click',ev=>{
  if(op.startsWith('learning')&&['learn','team','vacancy'].includes(page))return learningAction(op,n);
  if(page==='pulse'&&op.startsWith('pulse'))return pulseAction(op,i);
  if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
- if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|addSuggestedSkill)$/.test(op))return profileAction(op,i);
+ if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-3]|dropSkill|newSkill|newOption|addSuggestedSkill)$/.test(op))return profileAction(op,i);
  if(op==='drawer')return app.classList.toggle('open');
  if(op==='go'){resetDecision();return nav(n)}
  if(op==='reset'){if(confirm('Удалить учебные данные этой вкладки?')){stop();sessionStorage.removeItem(key);location.reload()}return}
