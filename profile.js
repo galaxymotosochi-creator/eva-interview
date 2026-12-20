@@ -84,7 +84,7 @@ function portraitView(j){
  return '<div class="chips">'+pools[i].concat(f.customOptions[i]).map((t,k)=>'<button type="button" aria-pressed="'+f.tags[i].includes(t)+'" data-a="tag'+i+':'+k+'">'+e(t)+'</button>').join('')+'</div>'+act(btn('newOption:'+i,'+ Свой вариант','white'))
  }
  let exp=[...new Set([...experienceOptions,j.experience])];
- return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Опишите, кого вы ищете и какие навыки важно проверить при отборе.</p></div>'+
+ return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Опишите, кого вы ищете. Ева поможет проверить навыки кандидата с помощью тестов и вопросов на интервью.</p></div>'+
  section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(j.experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>')+
  section(2,'Что сотрудник должен уметь',skillsView(f))+
  section(3,'Личные качества',tags(0))+
