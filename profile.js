@@ -5,26 +5,31 @@ const pools=[
 'Инициативность Ответственность Самостоятельность Коммуникабельность Стрессоустойчивость Обучаемость Дисциплинированность Эмпатия Настойчивость'.split(' ').concat('Ориентация на результат'),
 ['Высокий заработок','Карьерный рост','Стабильность','Признание результатов','Профессиональное развитие','Свобода действий'],
 ['Невыполнение договорённостей','Нарушение регламентов','Перекладывание ответственности','Давление на клиента','Сокрытие ошибок','Игнорирование обратной связи']];
-const profNames=['Холодные продажи','Работа с возражениями','Владение CRM','Презентации','Ведение переговоров','Аналитика продаж'];
-const skillTemplates=[
- [/продаж/iu,profNames],
- [/бухгалтер/iu,['Первичные документы','Сверка расчётов','Закрытие периода','Работа в 1С']],
- [/кладовщик|комплектовщик|сотрудник склада/iu,['Приёмка товара','Комплектация заказов','Инвентаризация','Работа с ТСД']],
- [/разработчик|программист/iu,['Чтение и отладка кода','Работа с Git','Написание тестов','Ревью кода']],
- [/администратор салона/iu,['Запись клиентов','Составление расписания','Работа с кассой','Обработка обращений']]
+const generalSkillTemplates=[
+ 'Понимание задачи','Расстановка приоритетов','Работа по стандартам',
+ 'Проверка результата','Рабочая коммуникация','Освоение новых процессов'
 ];
 function initProfile(j){
  const isExample=j.title.trim().toLowerCase()==='менеджер по продажам'&&!j.newJob;
- return j.profile??={names:isExample?[...profNames]:[],stars:isExample?[5,5,3,4,5,2]:[],style:[3,2,3,isExample?4:3],tags:isExample?[['Ответственность','Инициативность'],['Профессиональное развитие'],['Давление на клиента']]:[[],[],[]],extra:[],text:''}
+ const f=j.profile??={names:[],stars:[],style:[3,2,3,isExample?4:3],tags:isExample?[['Ответственность','Инициативность'],['Профессиональное развитие'],['Давление на клиента']]:[[],[],[]],extra:[],text:''};
+ f.skillGroups??=f.names.map(()=>'role');
+ return f;
 }
-function suggestedSkills(j){
- return skillTemplates.find(([role])=>role.test(j.title))?.[1]??[];
+function hasSkill(f,name){
+ return f.names.some(n=>n.toLowerCase()===name.toLowerCase());
 }
-function skillsView(j,f){
- const suggestions=suggestedSkills(j).map((name,i)=>f.names.some(n=>n.toLowerCase()===name.toLowerCase())?'':btn('addSuggestedSkill:'+i,'+ '+e(name),'white')).filter(Boolean);
- const listed=f.names.map((name,i)=>'<div class="skill"><strong>'+e(name)+'</strong><div class="skill-actions">'+[1,2,3,4,5].map(n=>'<button type="button" aria-label="'+e(name)+' '+n+' из 5" aria-pressed="'+(n===f.stars[i])+'" data-a="star'+n+':'+i+'" class="'+(n<=f.stars[i]?'lit':'')+'">★</button>').join('')+'<button type="button" class="btn white skill-remove" aria-label="Удалить навык '+e(name)+'" data-a="dropSkill:'+i+'">×</button></div></div>').join('');
- return (listed?hint('От 1 до 5 звёзд по важности для вашей команды')+listed:hint('Добавьте навыки, которые нужны для этой должности.'))+
- (suggestions.length?'<details'+(listed?'':' open')+'><summary>Навыки для этой должности</summary>'+act(...suggestions)+'</details>':'')+act(btn('newSkill','+ Свой навык','white'));
+function skillsView(f){
+ const suggestions=generalSkillTemplates.map((name,i)=>hasSkill(f,name)?'':btn('addSuggestedSkill:'+i,'+ '+e(name),'white')).filter(Boolean);
+ const listed={general:[],role:[]};
+ f.names.forEach((name,i)=>{
+  listed[f.skillGroups[i]].push('<div class="skill"><strong>'+e(name)+'</strong><div class="skill-actions">'+[1,2,3,4,5].map(n=>'<button type="button" aria-label="'+e(name)+' '+n+' из 5" aria-pressed="'+(n===f.stars[i])+'" data-a="star'+n+':'+i+'" class="'+(n<=f.stars[i]?'lit':'')+'">★</button>').join('')+'<button type="button" class="btn white skill-remove" aria-label="Удалить навык '+e(name)+'" data-a="dropSkill:'+i+'">×</button></div></div>');
+ });
+ return hint('Отметьте важность добавленных навыков звёздами')+
+ '<section class="item"><h4>Общие рабочие навыки</h4>'+listed.general.join('')+
+ (suggestions.length?'<details open><summary>Выбрать из шаблонов</summary>'+act(...suggestions)+'</details>':'')+
+ act(btn('newSkill:0','+ Свой общий навык','white'))+'</section>'+
+ '<section class="item"><h4>Навыки по должности</h4>'+listed.role.join('')+
+ act(btn('newSkill:1','+ Свой навык по должности','white'))+'</section>';
 }
 function describe(j){
  const f=j.profile;
@@ -38,7 +43,7 @@ function portraitView(j){
  let exp=[...new Set([...experienceOptions,j.experience])];
  return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Опишите, кого вы ищете и какие навыки важно проверить при отборе.</p></div>'+
  section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(j.experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>')+
- section(2,'Профессиональные навыки',skillsView(j,f))+
+ section(2,'Профессиональные навыки',skillsView(f))+
  section(3,'Личные качества',tags(0))+
  section(4,'Стиль работы',axes.map(([a,b],i)=>'<label>'+row(e(a),'<output>'+f.style[i]+'</output><span>'+e(b)+'</span>')+'<input type="range" min="1" max="5" value="'+f.style[i]+'" data-k="ed.profile.style.'+i+'"></label>').join(''))+
  section(5,'Что мотивирует сотрудника?',tags(1))+
@@ -49,17 +54,23 @@ function profileAction(op,i){
  const j=editor,f=initProfile(j);
  if(op==='exp')j.experience=experienceOptions[i]??j.experience;
  if(op.startsWith('star'))f.stars[i]=+op.slice(4);
- if(op==='dropSkill'){f.names.splice(i,1);f.stars.splice(i,1)}
+ if(op==='dropSkill'){f.names.splice(i,1);f.stars.splice(i,1);f.skillGroups.splice(i,1)}
  if(op.startsWith('tag')){
  const k=+op.slice(3),t=pools[k][i]??f.extra[i-pools[k].length],a=f.tags[k];
  if(a.includes(t))a.splice(a.indexOf(t),1);else a.push(t)
  }
- if(op==='newSkill'||op==='newRisk'||op==='addSuggestedSkill'){
- const skill=op!=='newRisk';
- const t=op==='addSuggestedSkill'?suggestedSkills(j)[i]:prompt(skill?'Название навыка':'Что недопустимо?')?.trim().slice(0,100);
+ if(op==='newSkill'||op==='addSuggestedSkill'){
+ const group=op==='newSkill'&&i===1?'role':'general';
+ const name=op==='addSuggestedSkill'?generalSkillTemplates[i]:prompt(group==='general'?'Название общего навыка':'Название навыка по должности')?.trim().slice(0,100);
+ if(!name)return;
+ if(hasSkill(f,name))return notify('Уже есть в списке');
+ f.names.push(name);f.stars.push(3);f.skillGroups.push(group);
+ }
+ if(op==='newRisk'){
+ const t=prompt('Что недопустимо?')?.trim().slice(0,100);
  if(!t)return;
- if((skill?f.names:pools[2].concat(f.extra)).some(name=>name.toLowerCase()===t.toLowerCase()))return notify('Уже есть в списке');
- if(skill){f.names.push(t);f.stars.push(3)}else{f.extra.push(t);f.tags[2].push(t)}
+ if(pools[2].concat(f.extra).some(name=>name.toLowerCase()===t.toLowerCase()))return notify('Уже есть в списке');
+ f.extra.push(t);f.tags[2].push(t);
  }
  render()
 }
