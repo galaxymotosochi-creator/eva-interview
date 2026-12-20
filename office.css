@@ -18,15 +18,16 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .prof{border-top:1px solid #e8e6ed;padding:18px 0}
 .prof h3,.portrait h3{display:flex;align-items:center;gap:12px;font-size:clamp(17px,2vw,21px);margin:8px 0 16px}
 .prof h3 span{background:#e8ddff;border-radius:10px;padding:6px 9px;font-size:14px;color:#6138a5}
-.chips,.skill{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips button{border-radius:24px;padding:11px 15px;background:#f5f4f9;font-size:14px;max-width:100%;overflow-wrap:anywhere}
 .chips [aria-pressed=true]{background:#dfff58}
 .chips [aria-pressed=true]:before{content:'✓ ';font-weight:bold}
-.skill{justify-content:space-between;border-bottom:1px solid #f1eff6;padding:6px 0;overflow-wrap:anywhere}
-.skill button:not(.btn){color:#dcd7eb;background:none;font-size:26px;padding:2px;width:33px;height:40px}
-.skill-actions{display:flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:4px}
-.skill-actions .skill-remove{min-width:40px;padding:4px 8px}
-.skill button.lit{color:#804cd4}
+.skill-card,.skill-example{padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.skill-card:last-child,.skill-example:last-child{border:1px solid var(--line)}
+.skill-example{background:#f7f3ff}
+.skill-name{margin-right:8px;overflow-wrap:anywhere}
+.skill-priority{vertical-align:middle;margin:2px 0}
+.skill-card textarea{min-height:84px}
 .prof input[type=range]{width:100%;accent-color:#824eda}
 .prof label .row{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
 .prof label .row span{text-align:right}
