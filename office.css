@@ -24,11 +24,12 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .chips [aria-pressed=true]:before{content:'✓ ';font-weight:bold}
 .skill{justify-content:space-between;border-bottom:1px solid #f1eff6;padding:6px 0;overflow-wrap:anywhere}
 .skill button:not(.btn){color:#dcd7eb;background:none;font-size:26px;padding:2px;width:33px;height:40px}
+.skill-actions{display:flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:4px}
+.skill-actions .skill-remove{min-width:40px;padding:4px 8px}
 .skill button.lit{color:#804cd4}
 .prof input[type=range]{width:100%;accent-color:#824eda}
 .prof label .row{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
 .prof label .row span{text-align:right}
-#proposal:not(:empty){background:#f6f2ff;padding:18px;border-radius:22px;margin-top:18px;scroll-margin-top:100px;overflow-wrap:anywhere}
 .eva-intro{display:flex;align-items:flex-start;gap:12px;background:#f1ebff;border-radius:18px;padding:clamp(14px,2vw,22px);margin:16px 0 20px}
 .eva-intro p{margin:0;color:#34284e;line-height:1.55}
 .eva-intro img{flex:none}

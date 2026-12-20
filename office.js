@@ -182,7 +182,6 @@ app.addEventListener('input',ev=>{
  let ref=editor;const path=[i,l,m,...el.dataset.k.split('.').slice(4)].filter(x=>x!==undefined);
  while(path.length>1)ref=ref[path.shift()];
  ref[path[0]]=v;
- if(editor.profile&&['experience','profile'].includes(i)){editor.profile.edited=true;const box=document.querySelector('#proposal');if(box)box.innerHTML=''}
  if(el.type==='range')el.parentNode.querySelector('output').textContent=v;
  return
  }
@@ -264,7 +263,7 @@ app.addEventListener('click',ev=>{
  if(op.startsWith('learning')&&['learn','team','vacancy'].includes(page))return learningAction(op,n);
  if(page==='pulse'&&op.startsWith('pulse'))return pulseAction(op,i);
  if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
- if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|dictate|buildProfile|useProfile)$/.test(op))return profileAction(op,i);
+ if(page==='edit'&&tab===1&&/^(exp|star[1-5]|tag[0-2]|dropSkill|newSkill|newRisk|addSuggestedSkill)$/.test(op))return profileAction(op,i);
  if(op==='drawer')return app.classList.toggle('open');
  if(op==='go'){resetDecision();return nav(n)}
  if(op==='reset'){if(confirm('Удалить учебные данные этой вкладки?')){stop();sessionStorage.removeItem(key);location.reload()}return}
