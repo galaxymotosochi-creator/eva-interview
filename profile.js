@@ -25,27 +25,53 @@ function initProfile(j){
 function hasSkill(f,name){
  return f.names.some(n=>n.toLowerCase()===name.toLowerCase());
 }
+const skillGroupLabels=['Общие рабочие навыки','Навыки по должности'];
+let activeSkillGroup=0;
 function skillsView(f){
- const suggestions=generalSkillTemplates.map((name,i)=>hasSkill(f,name)?'':btn('addSuggestedSkill:'+i,'+ '+e(name),'white')).filter(Boolean);
- const listed={general:[],role:[]};
- f.names.forEach((name,i)=>{
+ const group=activeSkillGroup===0?'general':'role';
+ const suggestions=activeSkillGroup===0?generalSkillTemplates.map((name,i)=>hasSkill(f,name)?'':btn('addSuggestedSkill:'+i,'+ '+e(name),'white')).filter(Boolean):[];
+ const cards=f.names.map((name,i)=>{
+  if(f.skillGroups[i]!==group)return '';
   const d=f.skillDetails[i], key='ed.profile.skillDetails.'+i+'.';
-  listed[f.skillGroups[i]].push('<details class="skill-card" data-skill="'+i+'"><summary><span class="skill-name">'+e(name)+'</span><span class="pill skill-priority">'+e(skillPriorities[d.priority])+'</span></summary>'+
-    sel('Важность',key+'priority',skillPriorities,d.priority)+
+  const priorities=skillPriorities.map((label,j)=>'<button type="button" aria-pressed="'+(j===d.priority)+'" data-a="skillPriority:'+j+'">'+e(label)+'</button>').join('');
+  return '<details class="skill-card" name="profile-skill" data-skill="'+i+'"><summary><span class="skill-name">'+e(name)+'</span><span class="pill skill-priority" data-priority="'+d.priority+'">'+e(skillPriorities[d.priority])+'</span></summary>'+
+    '<div class="skill-card-body"><div class="chips skill-priority-picker" role="group" aria-label="Важность навыка">'+priorities+'</div>'+
     field('Что сотрудник должен уметь',key+'expectation',d.expectation,true)+
-    field('Как проверим: вопрос или рабочая ситуация',key+'question',d.question,true)+
-    field('Что считаем хорошим ответом',key+'evidence',d.evidence,true)+
-    act('<button type="button" class="btn white" aria-label="Удалить навык '+e(name)+'" data-a="dropSkill:'+i+'">Удалить навык</button>')+'</details>');
- });
- return '<details class="skill-example"><summary>Пример — работа с возражениями</summary>'+
- '<p><strong>Нужно на старте.</strong> Прежде чем предложить скидку, уточняет, с чем клиент сравнивает цену.</p>'+
- '<p><strong>Как проверим.</strong> Клиент говорит: «У конкурента такой же скутер дешевле». Что уточните и что предложите?</p>'+
- '<p><strong>Хороший ответ.</strong> Сверяет модель, комплектацию и условия покупки. Предлагает решение в рамках своих полномочий.</p></details>'+
- '<section class="item"><h4>Общие рабочие навыки</h4>'+listed.general.join('')+
- (suggestions.length?'<details open><summary>Выбрать из шаблонов</summary>'+act(...suggestions)+'</details>':'')+
- act(btn('newSkill:0','+ Свой общий навык','white'))+'</section>'+
- '<section class="item"><h4>Навыки по должности</h4>'+listed.role.join('')+
- act(btn('newSkill:1','+ Свой навык по должности','white'))+'</section>';
+    field('Вопрос или рабочая ситуация',key+'question',d.question,true)+
+    field('Признаки хорошего ответа',key+'evidence',d.evidence,true)+
+    act(btn('addSkillQuestion:'+i,'Добавить вопрос в интервью'),'<button type="button" class="btn white" aria-label="Удалить навык '+e(name)+'" data-a="dropSkill:'+i+'">Удалить навык</button>')+'</div></details>';
+ }).join('');
+ const groups=skillGroupLabels.map((label,i)=>'<button type="button" aria-pressed="'+(i===activeSkillGroup)+'" data-a="skillGroup:'+i+'">'+e(label)+'</button>').join('');
+ return '<div class="skill-workbench"><div class="switch skill-switch" role="group" aria-label="Группа навыков">'+groups+'</div>'+
+   (cards||hint('Добавьте навыки, которые хотите увидеть у кандидата.'))+
+   (suggestions.length?'<div class="skill-templates" role="group" aria-label="Добавить из шаблонов"><strong>Добавить из шаблонов</strong>'+act(...suggestions)+'</div>':'')+
+   '<div class="skill-add">'+
+   '<label>Название навыка<input id="profile-skill-name" type="text" maxlength="100"></label>'+btn('newSkill:'+activeSkillGroup,'+ Добавить навык','lime')+'</div>'+
+   '<details class="skill-example"><summary>Пример — работа с возражениями</summary>'+
+   '<p><strong>Нужно на старте.</strong> Прежде чем предложить скидку, уточняет, с чем клиент сравнивает цену.</p>'+
+   '<p><strong>Как проверим.</strong> Клиент говорит: «У конкурента такой же скутер дешевле». Что уточните и что предложите?</p>'+
+   '<p><strong>Хороший ответ.</strong> Сверяет модель, комплектацию и условия покупки. Предлагает решение в рамках своих полномочий.</p></details></div>';
+}
+function appendProfileSkill(f,name,group,details={priority:1}){
+ const index=f.names.length;
+ f.names.push(name);f.skillDetails.push(details);f.skillGroups.push(group);
+ return index;
+}
+function openProfileSkill(index){
+ render();
+ const card=document.querySelector('.skill-card[data-skill="'+index+'"]');
+ if(card){card.open=true;card.querySelector('summary').focus()}
+}
+function checkDuty(i){
+ const duty=editor.duties[i], what=duty.what.trim();
+ if(!what)return notify('Сначала опишите обязанность');
+ const f=initProfile(editor), name=what.slice(0,100);
+ let index=f.names.findIndex(n=>n.toLowerCase()===name.toLowerCase());
+ if(index<0)index=appendProfileSkill(f,name,'role',{priority:0,expectation:[what,duty.when.trim()].filter(Boolean).join(' — ')});
+ activeSkillGroup=f.skillGroups[index]==='role'?1:0;
+ tab=1;
+ openProfileSkill(index);
+ notify('Добавьте вопрос для проверки этой обязанности');
 }
 function describe(j){
  const f=initProfile(j);
@@ -67,8 +93,27 @@ function portraitView(j){
  section(6,'Что недопустимо в работе?',tags(2))+
  section(7,'Своими словами',field('Какие задачи и привычки особенно важны?','ed.profile.text',f.text,true))+'</div>'
 }
-function profileAction(op,i){
+function profileAction(op,i,el){
  const j=editor,f=initProfile(j);
+ if(op==='skillGroup'){
+ activeSkillGroup=i;render();
+ document.querySelector('[data-a="skillGroup:'+i+'"]')?.focus();return;
+ }
+ if(op==='skillPriority'){
+ const card=el.closest('.skill-card'), details=f.skillDetails[+card.dataset.skill];
+ details.priority=i;
+ const badge=card.querySelector('.skill-priority');
+ badge.textContent=skillPriorities[i];badge.dataset.priority=i;
+ card.querySelectorAll('.skill-priority-picker button').forEach(button=>button.setAttribute('aria-pressed',String(button===el)));
+ return;
+ }
+ if(op==='addSkillQuestion'){
+ const question=f.skillDetails[i].question?.trim();
+ if(!question)return notify('Сначала запишите вопрос или рабочую ситуацию');
+ if(j.interview.some(q=>q.trim()===question))return notify('Этот вопрос уже есть в интервью');
+ j.interview.push(question);
+ return notify('Вопрос добавлен в черновик интервью');
+ }
  if(op==='exp')j.experience=experienceOptions[i]??j.experience;
  if(op==='dropSkill'){f.names.splice(i,1);f.skillDetails.splice(i,1);f.skillGroups.splice(i,1)}
  if(op.startsWith('tag')){
@@ -77,13 +122,10 @@ function profileAction(op,i){
  }
  if(op==='newSkill'||op==='addSuggestedSkill'){
  const group=op==='newSkill'&&i===1?'role':'general';
- const name=op==='addSuggestedSkill'?generalSkillTemplates[i]:prompt(group==='general'?'Название общего навыка':'Название навыка по должности')?.trim().slice(0,100);
- if(!name)return;
+ const name=op==='addSuggestedSkill'?generalSkillTemplates[i]:document.querySelector('#profile-skill-name')?.value.trim().slice(0,100);
+ if(!name){document.querySelector('#profile-skill-name')?.focus();return notify('Введите название навыка')}
  if(hasSkill(f,name))return notify('Уже есть в списке');
- f.names.push(name);f.skillDetails.push({priority:1});f.skillGroups.push(group);
- render();
- const card=document.querySelector('.skill-card[data-skill="'+(f.names.length-1)+'"]');
- if(card)card.open=true;
+ openProfileSkill(appendProfileSkill(f,name,group));
  return;
  }
  if(op==='newOption'){

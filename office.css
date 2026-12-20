@@ -22,12 +22,28 @@ video{width:100%;max-height:300px;border-radius:18px;background:#eee}.videos{dis
 .chips button{border-radius:24px;padding:11px 15px;background:#f5f4f9;font-size:14px;max-width:100%;overflow-wrap:anywhere}
 .chips [aria-pressed=true]{background:#dfff58}
 .chips [aria-pressed=true]:before{content:'✓ ';font-weight:bold}
-.skill-card,.skill-example{padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.skill-workbench{padding:clamp(12px,2vw,22px);background:#f8f6fc;border:1px solid #e8e0f5;border-radius:20px}
+.skill-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#ebe6f4;margin-bottom:12px}
+.skill-switch button{min-height:44px}
+.skill-switch [aria-pressed=true]{background:white;color:#5831aa;box-shadow:0 2px 6px #2221}
+.skill-card,.skill-example,.duty-card{padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:white}
 .skill-card:last-child,.skill-example:last-child{border:1px solid var(--line)}
-.skill-example{background:#f7f3ff}
+.skill-card[open]{border-color:#bca2ed}
+.skill-card-body{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.skill-example{background:#f0e9fb}
 .skill-name{margin-right:8px;overflow-wrap:anywhere}
 .skill-priority{vertical-align:middle;margin:2px 0}
-.skill-card textarea{min-height:84px}
+.skill-priority[data-priority="0"]{background:#efffc2;color:#36570d}
+.skill-priority[data-priority="2"]{background:#e8f3ff;color:#21496d}
+.skill-card textarea,.duty-card textarea{min-height:76px}
+.skill-templates{margin:14px 0}
+.skill-templates .actions{margin-top:8px}
+.skill-add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:14px 0}
+.skill-add label{flex:1 1 190px;margin:0}
+.duties-editor{margin:20px 0}
+.duty-list{padding-left:22px;margin:8px 0 16px}
+.duty-list li{margin:8px 0;white-space:pre-line}
+.duty-list small{display:block}
 .prof input[type=range]{width:100%;accent-color:#824eda}
 .prof label .row{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
 .prof label .row span{text-align:right}
