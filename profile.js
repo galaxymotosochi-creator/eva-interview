@@ -1,11 +1,20 @@
 'use strict';
 const experienceOptions=['Без опыта','До 1 года','От 1 до 3 лет','От 3 до 5 лет','Более 5 лет'];
 const axes=[['По инструкции','Самостоятельно'],['В команде','Индивидуально'],['Стабильность','Частые изменения'],['Мягкие продажи','Активные продажи']];
+const workTopics=[
+ { title:'Самостоятельность и ответственность', question:'Какие решения сотрудник может принимать сам и за какой результат отвечает?', options:['Выполняет задачи по инструкции','Сам выбирает способ выполнения','Согласовывает нестандартные решения','Предупреждает о риске для срока или результата','Ведёт задачу от начала до результата'] },
+ { title:'Работа с изменениями', question:'Как сотрудник должен действовать, когда меняются планы или информации пока мало?', options:['Перестраивает порядок задач при смене приоритетов','Уточняет, что срочно и что можно отложить','Продолжает работу в пределах известных условий','Сообщает, как изменения повлияют на сроки'] },
+ { title:'Взаимодействие с людьми', question:'Какого общения требует эта должность?', options:['Согласовывает действия с коллегами','Понятно передаёт незавершённые дела','Объясняет сложное простыми словами','Спокойно обсуждает разногласия','Уточняет, что может пообещать и что нужно согласовать'] },
+ { title:'Освоение нового', question:'Как сотрудник будет учиться на этой работе?', options:['Осваивает задачу по инструкции','Учится на примере с наставником','Задаёт вопросы, если что-то непонятно','Пробует выполнить задачу после объяснения','Применяет обратную связь в следующей попытке'] },
+ { title:'Подход к качеству', question:'Что сотрудник должен проверять и как действовать, если заметил ошибку?', options:['Проверяет свою работу перед сдачей','Сверяется с чек-листом или стандартом','Перепроверяет критичные детали','Исправляет ошибку в пределах своих полномочий','Сообщает об ошибке, если она затрагивает других'] },
+ { title:'Рабочий ритм', question:'Как на этой должности обычно проходит рабочий день?', options:['Много коротких задач','Длительная работа над одной задачей','Частые переключения','Повторяющиеся операции','Пиковые часы','Несколько задач с разными сроками'] }
+];
+const decisionLabels=[['decides','Что решает сам'],['agrees','Что согласовывает']];
 const pools=[
 'Инициативность Ответственность Самостоятельность Коммуникабельность Стрессоустойчивость Обучаемость Дисциплинированность Эмпатия Настойчивость'.split(' ').concat('Ориентация на результат'),
 ['Высокий заработок','Карьерный рост','Стабильность','Признание результатов','Профессиональное развитие','Свобода действий'],
-['Невыполнение договорённостей','Нарушение регламентов','Перекладывание ответственности','Давление на клиента','Сокрытие ошибок','Игнорирование обратной связи'],[]];
-const optionPrompts=['Название личного качества','Что мотивирует сотрудника?','Что недопустимо?','Какой стиль работы важен?'];
+['Невыполнение договорённостей','Нарушение регламентов','Перекладывание ответственности','Давление на клиента','Сокрытие ошибок','Игнорирование обратной связи'],[],...workTopics.map(topic=>topic.options)];
+const optionPrompts=['Название личного качества','Что мотивирует сотрудника?','Что недопустимо?','Какой стиль работы важен?',...workTopics.map(topic=>'Свой вариант — '+topic.title)];
 const generalSkillTemplates=[
  'Понимание задачи','Расстановка приоритетов','Работа по стандартам',
  'Проверка результата','Рабочая коммуникация','Освоение новых процессов'
@@ -13,13 +22,14 @@ const generalSkillTemplates=[
 const skillPriorities=['Нужно на старте','Будет плюсом','Обучим'];
 function initProfile(j){
  const isExample=j.title.trim().toLowerCase()==='менеджер по продажам'&&!j.newJob;
- const f=j.profile??={names:[],style:[3,2,3,isExample?4:3],tags:isExample?[['Ответственность','Инициативность'],['Профессиональное развитие'],['Давление на клиента']]:[[],[],[]],text:''};
+ const f=j.profile??={names:[],tags:isExample?[['Ответственность','Инициативность'],['Профессиональное развитие'],['Давление на клиента']]:[[],[],[]],text:''};
  f.skillGroups??=f.names.map(()=>'role');
  f.skillDetails??=f.names.map((_,i)=>({priority:f.stars?.[i]>=4?0:1}));
  delete f.stars;
  f.customOptions??=[[],[],f.extra??[],[]];
  delete f.extra;
- f.tags[3]??=[];
+ pools.forEach((_,i)=>{f.tags[i]??=[];f.customOptions[i]??=[]});
+ f.decisionLimits??={};
  return f;
 }
 function hasSkill(f,name){
@@ -75,20 +85,25 @@ function checkDuty(i){
 }
 function describe(j){
  const f=initProfile(j);
- const style=axes.map(([a,b],i)=>f.style[i]===3?a+' / '+b:f.style[i]<3?a:b);
- return ['Опыт — '+j.experience,f.names.length?'Навыки — '+f.names.map((n,i)=>n+' — '+skillPriorities[f.skillDetails[i].priority]).join(', '):'',...['Качества','Мотивация','Недопустимо'].map((n,i)=>f.tags[i].length?n+' — '+f.tags[i].join(', '):''),'Стиль — '+style.concat(f.tags[3]).join(', '),f.text].filter(Boolean).join('\n')
+ const style=(f.style?axes.map(([a,b],i)=>f.style[i]===3?a+' / '+b:f.style[i]<3?a:b):[]).concat(f.tags[3]);
+ const labelTags=(label,i)=>f.tags[i].length?label+' — '+f.tags[i].join(', '):'';
+ return ['Опыт — '+j.experience,f.names.length?'Навыки — '+f.names.map((n,i)=>n+' — '+skillPriorities[f.skillDetails[i].priority]).join(', '):'',...['Качества','Мотивация','Недопустимо'].map(labelTags),style.length?'Стиль — '+style.join(', '):'',...workTopics.map((topic,i)=>labelTags(topic.title,i+4)),...decisionLabels.map(([key,label])=>f.decisionLimits[key]?.trim()?label+' — '+f.decisionLimits[key].trim():''),f.text].filter(Boolean).join('\n')
 }
 function portraitView(j){
  const f=initProfile(j), section=(n,t,b)=>'<section class="prof"><h3><span>0'+n+'</span>'+t+'</h3>'+b+'</section>';
  function tags(i){
  return '<div class="chips">'+pools[i].concat(f.customOptions[i]).map((t,k)=>'<button type="button" aria-pressed="'+f.tags[i].includes(t)+'" data-a="tag'+i+':'+k+'">'+e(t)+'</button>').join('')+'</div>'+act(btn('newOption:'+i,'+ Свой вариант','white'))
  }
+ const workStyle=workTopics.map(({title,question},i)=>'<details class="work-topic" data-topic="'+(i+4)+'"><summary>'+e(title)+' <span class="pill" data-topic-count>'+f.tags[i+4].length+'</span></summary>'+p(question)+tags(i+4)+
+ (i===0?decisionLabels.map(([key,label])=>field(label+' (необязательно)','ed.profile.decisionLimits.'+key,f.decisionLimits[key])).join(''):'')+'</details>').join('');
+ const previousStyle=f.style||f.tags[3].length||f.customOptions[3].length?'<details class="work-topic" data-topic="3"><summary>Ранее сохранённый стиль работы</summary>'+
+ (f.style?axes.map(([a,b],i)=>'<label>'+row(e(a),'<output>'+f.style[i]+'</output><span>'+e(b)+'</span>')+'<input type="range" min="1" max="5" value="'+f.style[i]+'" data-k="ed.profile.style.'+i+'"></label>').join(''):'')+tags(3)+'</details>':'';
  let exp=[...new Set([...experienceOptions,j.experience])];
  return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Опишите, кого вы ищете. Ева поможет проверить навыки кандидата с помощью тестов и вопросов на интервью.</p></div>'+
  section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(j.experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>')+
  section(2,'Что сотрудник должен уметь',skillsView(f))+
  section(3,'Личные качества',tags(0))+
- section(4,'Стиль работы',axes.map(([a,b],i)=>'<label>'+row(e(a),'<output>'+f.style[i]+'</output><span>'+e(b)+'</span>')+'<input type="range" min="1" max="5" value="'+f.style[i]+'" data-k="ed.profile.style.'+i+'"></label>').join('')+tags(3))+
+ section(4,'Стиль работы',workStyle+previousStyle)+
  section(5,'Что мотивирует сотрудника?',tags(1))+
  section(6,'Что недопустимо в работе?',tags(2))+
  section(7,'Своими словами',field('Какие задачи и привычки особенно важны?','ed.profile.text',f.text,true))+'</div>'
@@ -118,7 +133,11 @@ function profileAction(op,i,el){
  if(op==='dropSkill'){f.names.splice(i,1);f.skillDetails.splice(i,1);f.skillGroups.splice(i,1)}
  if(op.startsWith('tag')){
  const k=+op.slice(3),t=pools[k][i]??f.customOptions[k][i-pools[k].length],a=f.tags[k];
- if(a.includes(t))a.splice(a.indexOf(t),1);else a.push(t)
+ if(a.includes(t))a.splice(a.indexOf(t),1);else a.push(t);
+ el.setAttribute('aria-pressed',String(a.includes(t)));
+ const count=el.closest('[data-topic]')?.querySelector('[data-topic-count]');
+ if(count)count.textContent=a.length;
+ return;
  }
  if(op==='newSkill'||op==='addSuggestedSkill'){
  const group=op==='newSkill'&&i===1?'role':'general';
@@ -134,6 +153,10 @@ function profileAction(op,i,el){
  const choices=pools[i].concat(f.customOptions[i],i===3?axes.flat():[]);
  if(choices.some(name=>name.toLowerCase()===t.toLowerCase()))return notify('Уже есть в списке');
  f.customOptions[i].push(t);f.tags[i].push(t);
+ const openTopics=Array.from(app.querySelectorAll('.work-topic[open]'),topic=>topic.dataset.topic);
+ render();
+ for(const topic of openTopics)document.querySelector('.work-topic[data-topic="'+topic+'"]').open=true;
+ document.querySelector('[data-a="tag'+i+':'+(pools[i].length+f.customOptions[i].length-1)+'"]')?.focus();return;
  }
  render()
 }
