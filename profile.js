@@ -15,10 +15,6 @@ const pools=[
 ['Высокий заработок','Карьерный рост','Стабильность','Признание результатов','Профессиональное развитие','Свобода действий'],
 ['Невыполнение договорённостей','Нарушение регламентов','Перекладывание ответственности','Давление на клиента','Сокрытие ошибок','Игнорирование обратной связи'],[],...workTopics.map(topic=>topic.options)];
 const optionPrompts=['Название личного качества','Что мотивирует сотрудника?','Что недопустимо?','Какой стиль работы важен?',...workTopics.map(topic=>'Свой вариант — '+topic.title)];
-const generalSkillTemplates=[
- 'Понимание задачи','Расстановка приоритетов','Работа по стандартам',
- 'Проверка результата','Рабочая коммуникация','Освоение новых процессов'
-];
 const skillPriorities=['Нужно на старте','Будет плюсом','Обучим'];
 function initProfile(j){
  const isExample=j.title.trim().toLowerCase()==='менеджер по продажам'&&!j.newJob;
@@ -39,7 +35,6 @@ const skillGroupLabels=['Общие рабочие навыки','Навыки �
 let activeSkillGroup=0;
 function skillsView(f){
  const group=activeSkillGroup===0?'general':'role';
- const suggestions=activeSkillGroup===0?generalSkillTemplates.map((name,i)=>hasSkill(f,name)?'':btn('addSuggestedSkill:'+i,'+ '+e(name),'white')).filter(Boolean):[];
  const cards=f.names.map((name,i)=>{
   if(f.skillGroups[i]!==group)return '';
   const d=f.skillDetails[i], key='ed.profile.skillDetails.'+i+'.';
@@ -54,13 +49,8 @@ function skillsView(f){
  const groups=skillGroupLabels.map((label,i)=>'<button type="button" aria-pressed="'+(i===activeSkillGroup)+'" data-a="skillGroup:'+i+'">'+e(label)+'</button>').join('');
  return '<div class="skill-workbench"><div class="switch skill-switch" role="group" aria-label="Группа навыков">'+groups+'</div>'+
    (cards||hint('Добавьте навыки, которые хотите увидеть у кандидата.'))+
-   (suggestions.length?'<div class="skill-templates" role="group" aria-label="Добавить из шаблонов"><strong>Добавить из шаблонов</strong>'+act(...suggestions)+'</div>':'')+
    '<div class="skill-add">'+
-   '<label>Название навыка<input id="profile-skill-name" type="text" maxlength="100"></label>'+btn('newSkill:'+activeSkillGroup,'+ Добавить навык','lime')+'</div>'+
-   '<details class="skill-example"><summary>Пример — работа с возражениями</summary>'+
-   '<p><strong>Нужно на старте.</strong> Прежде чем предложить скидку, уточняет, с чем клиент сравнивает цену.</p>'+
-   '<p><strong>Как проверим.</strong> Клиент говорит: «У конкурента такой же скутер дешевле». Что уточните и что предложите?</p>'+
-   '<p><strong>Хороший ответ.</strong> Сверяет модель, комплектацию и условия покупки. Предлагает решение в рамках своих полномочий.</p></details></div>';
+   '<label>Название навыка<input id="profile-skill-name" type="text" maxlength="100"></label>'+btn('newSkill:'+activeSkillGroup,'+ Добавить навык','lime')+'</div></div>';
 }
 function appendProfileSkill(f,name,group,details={priority:1}){
  const index=f.names.length;
@@ -139,9 +129,9 @@ function profileAction(op,i,el){
  if(count)count.textContent=a.length;
  return;
  }
- if(op==='newSkill'||op==='addSuggestedSkill'){
- const group=op==='newSkill'&&i===1?'role':'general';
- const name=op==='addSuggestedSkill'?generalSkillTemplates[i]:document.querySelector('#profile-skill-name')?.value.trim().slice(0,100);
+ if(op==='newSkill'){
+ const group=i===1?'role':'general';
+ const name=document.querySelector('#profile-skill-name')?.value.trim().slice(0,100);
  if(!name){document.querySelector('#profile-skill-name')?.focus();return notify('Введите название навыка')}
  if(hasSkill(f,name))return notify('Уже есть в списке');
  openProfileSkill(appendProfileSkill(f,name,group));

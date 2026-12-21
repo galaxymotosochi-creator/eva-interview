@@ -272,7 +272,7 @@ app.addEventListener('click',ev=>{
  if(op.startsWith('learning')&&['learn','team','vacancy'].includes(page))return learningAction(op,n);
  if(page==='pulse'&&op.startsWith('pulse'))return pulseAction(op,i);
  if(page==='edit'&&['go','cancel'].includes(op)&&!confirm('Выйти из редактора без сохранения изменений?'))return;
- if(page==='edit'&&tab===1&&/^(exp|tag[0-9]|dropSkill|newSkill|newOption|addSuggestedSkill|skillGroup|skillPriority|addSkillQuestion)$/.test(op))return profileAction(op,i,el);
+ if(page==='edit'&&tab===1&&/^(exp|tag[0-9]|dropSkill|newSkill|newOption|skillGroup|skillPriority|addSkillQuestion)$/.test(op))return profileAction(op,i,el);
  if(page==='edit'&&tab===0&&op==='addDuty'){
    editor.duties.push({what:'',when:''});render();
    document.querySelector('[data-k="ed.duties.'+(editor.duties.length-1)+'.what"]')?.focus();return;
