@@ -4,6 +4,7 @@ const app=document.querySelector('#app'),key='eva.office.1';
 const initial=()=>({hr:true,company:'Атлас',type:0,jobs:[jobTemplate()],index:0,materials:['Познакомьтесь с продуктом. Мы продаём программу учёта для розницы и сферы услуг. Выясните, как клиент ведёт учёт сейчас и что хочет улучшить.','После звонка укажите в CRM задачу клиента, договорённости, дату следующего контакта и ответственного. Проверьте отсутствие дубликатов.','Скидку до 5% менеджер согласует самостоятельно. Свыше 5% требуется согласование руководителя. Перед демонстрацией используйте учебную базу.'],days:14,period:30});
 let state=initial(),persist=true;
 try{state=JSON.parse(sessionStorage.getItem(key))||state}catch{persist=false}
+state.jobs.forEach(migrateJobExperience);
 let page='jobs',tab=0,idx=0,editor=null,media,rec,pending=false,token=0,timer,clips={},level=0;
 const e=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const get=()=>state.jobs[state.index], current=()=>get().app, cfg=()=>current()?.config||get();
@@ -62,7 +63,7 @@ function jobInfo(j,preview=false){
  if(j.publicToken)return card('',pill('Объявление')+'<h2>'+e(j.title)+'</h2>'+p([j.city,j.salary,j.hours].filter(Boolean).join(' / '))+p(j.caption),'banner')+(duties?card('Что нужно делать на работе',duties):'')+
    card('Учебный отбор',p('Можно пройти демо с вымышленными данными. Оно не отправит отклик работодателю.')+go(route(),j.app?'Продолжить демо':'Начать демо','lime'));
  return card('',pill(state.company)+'<h2>'+e(j.title)+'</h2>'+p(j.salary)+(j.caption?p(j.caption):'')+'<strong>'+e([j.city,j.address,j.hours].filter(Boolean).join(' / '))+'</strong>'+act(preview?btn('applyConfig','Сохранить настройки','lime'):go(route(),current()?'Продолжить отбор':'Откликнуться ↗','lime'),preview?'':'<a class="btn white" href="video-demo.html" target="_blank" rel="noopener">Попробовать звонок с Евой ↗</a>'),'banner')+
- '<div class="pair">'+card('О работе',(duties?'<strong>Что нужно делать на работе</strong>'+duties:'')+['Требования','Условия','Опыт работы'].map((n,i)=>'<strong>'+n+'</strong>'+p([j.needs,j.terms,j.experience][i])).join(''))+card('Как проходит отбор',item('Анкета',pill(j.form.filter(Boolean).length+' полей'))+item(formats[j.format],pill(j.format===4?'Пропущено':j.interview.length+' вопросов'))+item('Тестирование',pill(tasks(j).length+' заданий'))+item('Симуляция',pill(j.simulation?'3 ситуации':'Нет'))+hint('Учебный отбор. Проверяются ответы на задания.'))+'</div>'
+ '<div class="pair">'+card('О работе',(duties?'<strong>Что нужно делать на работе</strong>'+duties:'')+['Требования','Условия','Опыт работы'].map((n,i)=>'<strong>'+n+'</strong>'+p([j.needs,j.terms,normalizeExperience(j.experience)][i])).join(''))+card('Как проходит отбор',item('Анкета',pill(j.form.filter(Boolean).length+' полей'))+item(formats[j.format],pill(j.format===4?'Пропущено':j.interview.length+' вопросов'))+item('Тестирование',pill(tasks(j).length+' заданий'))+item('Симуляция',pill(j.simulation?'3 ситуации':'Нет'))+hint('Учебный отбор. Проверяются ответы на задания.'))+'</div>'
 }
 function editView(j){
  let body='';
@@ -209,6 +210,7 @@ app.addEventListener('keydown',ev=>{
 function begin(j,t=0){activeSkillGroup=0;editor=structuredClone(j);delete editor.app;delete editor.draft;delete editor.agree;nav('edit');tab=t;render()}
 function config(){
  const j=editor;
+ migrateJobExperience(j);
  if(j.profile)j.portrait=describe(j);
  if(!j.title.trim()||!j.salary.trim()||!jobDuties(j).some(duty=>duty.what.trim()))return notify('Укажите должность, зарплату и обязанности');
  if(jobDuties(j).some(duty=>!duty.what.trim()&&duty.when.trim()))return notify('Укажите, что делать, для каждой обязанности с расписанием');

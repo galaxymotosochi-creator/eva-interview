@@ -1,5 +1,17 @@
 'use strict';
 const experienceOptions=['Без опыта','До 1 года','От 1 до 3 лет','От 3 до 5 лет','Более 5 лет'];
+function normalizeExperience(value){
+ const experience=value?.trim()??'';
+ return !experience||/^от\s+(?:одного|1)\s+года$/iu.test(experience)?experienceOptions[0]:experience;
+}
+function migrateJobExperience(job){
+ const previous=job.experience;
+ job.experience=normalizeExperience(previous);
+ if(previous&&previous!==job.experience){
+  const prefix='Опыт — '+previous;
+  if(job.portrait===prefix||job.portrait?.startsWith(prefix+'\n'))job.portrait='Опыт — '+job.experience+job.portrait.slice(prefix.length);
+ }
+}
 const axes=[['По инструкции','Самостоятельно'],['В команде','Индивидуально'],['Стабильность','Частые изменения'],['Мягкие продажи','Активные продажи']];
 const workTopics=[
  { title:'Самостоятельность и ответственность', question:'Какие решения сотрудник может принимать сам и за какой результат отвечает?', options:['Выполняет задачи по инструкции','Сам выбирает способ выполнения','Согласовывает нестандартные решения','Предупреждает о риске для срока или результата','Ведёт задачу от начала до результата'] },
@@ -88,9 +100,9 @@ function portraitView(j){
  (i===0?decisionLabels.map(([key,label])=>field(label+' (необязательно)','ed.profile.decisionLimits.'+key,f.decisionLimits[key])).join(''):'')+'</details>').join('');
  const previousStyle=f.style||f.tags[3].length||f.customOptions[3].length?'<details class="work-topic" data-topic="3"><summary>Ранее сохранённый стиль работы</summary>'+
  (f.style?axes.map(([a,b],i)=>'<label>'+row(e(a),'<output>'+f.style[i]+'</output><span>'+e(b)+'</span>')+'<input type="range" min="1" max="5" value="'+f.style[i]+'" data-k="ed.profile.style.'+i+'"></label>').join(''):'')+tags(3)+'</details>':'';
- let exp=[...new Set([...experienceOptions,j.experience])];
+ const experience=normalizeExperience(j.experience), exp=[...new Set([...experienceOptions,experience])];
  return '<div class="portrait"><div class="eva-intro"><img src="images/logo.svg" width="36" height="36" alt=""><p>Опишите, кого вы ищете. Ева поможет проверить навыки кандидата с помощью тестов и вопросов на интервью.</p></div>'+
- section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(j.experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>')+
+ section(1,'Опыт работы','<div class="chips">'+exp.map((t,i)=>'<button data-a="exp:'+i+'" aria-pressed="'+(experience===t)+'">'+e(t||'Не указан')+'</button>').join('')+'</div>')+
  section(2,'Что сотрудник должен уметь',skillsView(f))+
  section(3,'Личные качества',tags(0))+
  section(4,'Стиль работы',workStyle+previousStyle)+
